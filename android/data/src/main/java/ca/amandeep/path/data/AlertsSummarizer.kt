@@ -3,13 +3,17 @@ package ca.amandeep.path.data
 import android.content.Context
 import ca.amandeep.path.data.model.SummarizeApiResponse
 import com.github.ajalt.timberkt.d
+import com.squareup.moshi.JsonDataException
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import retrofit2.HttpException
+import java.io.IOException
 
 class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService, context: Context) {
     private val alertCache = AlertCache(context)
@@ -19,6 +23,11 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
             alertData
                 .maybeSummarizeAlertData()
                 .onStart { emit(alertData) }
+                .catch { error ->
+                    // Preserve the most recent original or cached alert on a failed refresh.
+                    if (error !is IOException && error !is HttpException && error !is JsonDataException) throw error
+                    d { "Alert summary unavailable: ${error.javaClass.simpleName}" }
+                }
         }
         return if (alertFlows.isEmpty()) {
             flowOf(emptyList())
@@ -52,7 +61,7 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
             emit(cachedResult)
         }
 
-        // If not in cache, make API call
+        // Refresh even after a cache hit to pick up background upgrades.
         val result = summarizerApi.summarize(text, "b")
         alertCache.put(text, result)
         emit(result)

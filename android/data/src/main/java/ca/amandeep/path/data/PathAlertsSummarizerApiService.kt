@@ -13,6 +13,7 @@ import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 interface PathAlertsSummarizerApiService {
     @GET("summarize")
@@ -42,6 +43,8 @@ interface PathAlertsSummarizerApiService {
                 ).client(
                     OkHttpClient
                         .Builder()
+                        // A cold Cloud Run instance loads the model clients before serving alerts.
+                        .readTimeout(60, TimeUnit.SECONDS)
                         .addChuckerIfDebug(applicationContext)
                         // 2MB cache
                         .cache(Cache(applicationContext.cacheDir, 2 * 1024 * 1024))
