@@ -131,8 +131,19 @@ is zero. The premium stadium lookup remains an additional step. DSPy and
 LiteLLM are development dependencies used by the older component benchmarks.
 The deployment script packages only the native runtime.
 
-The end-to-end benchmark uses 18 notices. Eight feed reflection,
-four select prompts and six are held out for comparison.
+The end-to-end benchmark uses 30 real notices across three fixture files.
+The 12 additional cases in `tests/fixtures/ridepath_2026_holdout.json`
+come from the same Android cache as the January and February inputs above.
+The cache date is an observation date. Some formats recur across sets.
+The original six comparison notices are now regression cases because they
+informed the replacement-service fix. Report them separately from the 12
+new holdouts. No evaluation notice is used for search or prompt selection.
+`evaluation/gold.json` gives the split, reference wording and essential facts
+for each case. These references were authored for this benchmark. They are
+not agency-approved summaries. The 23 task-specific examples used by older
+GEPA scripts remain separate. Eight notices feed reflection, four select
+prompts and 18 are withheld until the comparison. The new holdout measures
+generalization within this library, not future performance on unseen formats.
 
 Run from this directory with authorized Vertex application credentials,
 `PROJECT_ID` and `OPENAI_API_KEY` available to the process. Both searches
@@ -165,3 +176,20 @@ weighted validation score. The check exits nonzero on any held-out factual
 flag, missing fact, incorrect tag set, increased average cost or increased
 median latency. Review failures before promotion. Never tune on the final
 evaluation cases and then claim a fresh holdout result.
+
+## Comparing area extraction changes
+
+The previous pipeline (`evaluation/previous_native.py` and the frozen
+`evaluation/previous/` prompts) reproduces the first native GEPA run. The
+starter and selected phases both use the updated area rules and local
+replacement-stop extraction. Both consume the same input as the previous
+pipeline. No phase calls the public API or reads the summary cache.
+The report separates fresh holdout results, regression results and combined
+results. A selected prompt can equal the starter when GEPA finds no better
+candidate. In that case the last two columns are independent samples of
+the same instructions.
+
+The replacement-service check only augments a multi-stop shuttle itinerary
+in a suspension or replacement notice. It removes inferred route tags when
+the notice gives no separate route evidence. Other extraction still depends
+on the model. Cache versions include both the rules and the parser.

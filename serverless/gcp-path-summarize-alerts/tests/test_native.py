@@ -11,7 +11,7 @@ from openai import OpenAI
 
 from evaluation.run import dataset, score
 from src.llm import providers, LlmSummarizer, LlmType
-from src.llm.summarizer import RULES
+from src.llm.summarizer import AREA_RULES, RULES
 
 OUTPUT = json.dumps(
     dict(summary="Delays.", affected_lines=["NWK_WTC"], affected_stations=[])
@@ -32,7 +32,7 @@ class NativeTests(TestCase):
             body = request.data
             self.assertEqual(
                 body["systemInstruction"]["parts"][0]["text"],
-                RULES + "\n" + lm.prompt,
+                RULES + "\n" + AREA_RULES + "\n" + lm.prompt,
             )
             config = body["generationConfig"]
             self.assertEqual(config["thinkingConfig"], {"thinkingLevel": "MINIMAL"})
@@ -79,7 +79,9 @@ class NativeTests(TestCase):
             body = json.loads(request.content)
             self.assertEqual(body["model"], "gpt-6.3-astra")
             self.assertEqual(body["reasoning"], {"effort": "medium"})
-            self.assertEqual(body["instructions"], RULES + "\n" + lm.prompt)
+            self.assertEqual(
+                body["instructions"], RULES + "\n" + AREA_RULES + "\n" + lm.prompt
+            )
             self.assertTrue(body["text"]["format"]["strict"])
             return httpx.Response(
                 200,
@@ -116,7 +118,7 @@ class NativeTests(TestCase):
         cases = dataset()
         self.assertEqual(
             Counter(r["split"] for r in cases),
-            dict(train=8, dev=4, test=6),
+            dict(train=8, dev=4, regression=6, test=12),
         )
         row = next(r for r in cases if r["case"] == "service-resuming")
         reply = dict(

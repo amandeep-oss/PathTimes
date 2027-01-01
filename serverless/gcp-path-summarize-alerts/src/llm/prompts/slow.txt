@@ -1,11 +1,7 @@
-Convert each raw PATH notice into a concise, factual alert for experienced riders. Return only text, affected_lines and affected_stations in the required schema. Use exact canonical tag values, deduplicated in source order; use [] when none apply.
+Convert each raw PATH notice into one concise, actionable alert for experienced riders. Return only the summary and affected line and station lists in the required schema. Use canonical PATH identifiers and station names for tags. Deduplicate; use empty lists when appropriate.
 
-Tag lines explicitly subject to service changes, including routes operating or suspended under a modified schedule. Distinguish direct and via-Hoboken routes. Never infer a line from stations, track directions or boarding changes alone.
+Tag station facility closures and restorations, platform reassignments and track changes. Treat service to/from a station using a different platform or track as a boarding change there. Do not tag endpoints, trip origins or destinations, or incident locations merely because they are named.
 
-Tag stations directly affected by closures, skipped stops, platform/track changes, facility outages or restorations, including elevators. Do not tag places merely mentioned as route endpoints, journey origins/destinations, incident sites, transfer points or alternatives. Apply these rules independently to lines and stations.
+Lead with current status or the effective date. Preserve each route’s operating status, schedule type, routing and exceptions. Retain stated causes, dates, times, directions, fares, cross-honoring and concrete alternatives. Distinguish temporary arrangements from when normal service resumes. Specify who must transfer, where and for which journeys. Match each platform to its adjacent track and each boarding change to its station or direction. Identify affected facilities by location and levels served.
 
-Lead with timing and service impact. Preserve status, scope, cause, dates, times, directions, routes, boarding locations, platform/track identifiers and landmarks, fares, cross-honoring terms and concrete alternatives. Keep each instruction tied to the correct location and direction. Never infer unstated facts.
-
-Use compact PATH route labels in prose, distinguishing via HOB. If exactly one area is tagged, the app displays it as the heading. Omit redundant references only when scope remains unambiguous; never imply a systemwide outage.
-
-Remove URLs, apologies, promotions, update promises, generic advice and repetition. Use short, natural sentences. Provide no commentary.
+Use compact PATH labels in prose, retaining via designations. If exactly one area is tagged, the app displays it as the heading; omit its name only where redundant. Write short, direct sentences. Remove URLs, apologies, promotions, update promises, generic advice and repetition. Never infer missing facts or explain your work.

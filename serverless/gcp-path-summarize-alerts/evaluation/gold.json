@@ -1,6 +1,6 @@
 {
   "overnight-holiday-frequency": [
-    "test",
+    "regression",
     "JSQ-33 via HOB and NWK-WTC run more often from 10 PM New Year’s Eve to 4 AM New Year’s Day. Saturday daytime schedule on New Year’s Day.",
     "Increased frequency on both named routes via the correct alignment",
     "10 PM New Year’s Eve to 4 AM New Year’s Day",
@@ -13,7 +13,7 @@
     "Overnight closures resume Monday January 4 2027 at 11:59 PM"
   ],
   "service-resuming": [
-    "test",
+    "regression",
     "Normal service is resuming after the network communication issue at NWK was resolved.",
     "Normal service resuming, not already fully restored",
     "Network communication problem resolved at Newark"
@@ -38,7 +38,7 @@
     "Exchange Place stop discontinued after Newport"
   ],
   "station-closures-with-alternatives": [
-    "test",
+    "regression",
     "Christopher St and 23 St are closed for maintenance until 5 AM. Use 9 St, 14 St, 33 St or WTC.",
     "Christopher St and 23 St closed for maintenance",
     "Until 5 AM",
@@ -76,7 +76,7 @@
     "Grove St transfer between Hoboken/Newport and Exchange Place/WTC"
   ],
   "directional-elevator-restored": [
-    "test",
+    "regression",
     "NY-bound elevator back in service.",
     "Harrison elevator is NY-bound",
     "Restored after outage"
@@ -102,7 +102,7 @@
     "Entrances on west side of 6th Ave"
   ],
   "accessibility-cross-honoring": [
-    "test",
+    "regression",
     "Both street-level elevators are out due to electrical issues until about February 16, 2026. NJT HBLR cross-honors PATH riders with accessibility needs at Exchange Place, Newport and Hoboken.",
     "Both Exchange Place street-level elevators out for electrical issues",
     "Until approximately February 16 2026",
@@ -110,7 +110,7 @@
     "Cross-honoring at Exchange Place, Newport and Hoboken"
   ],
   "replacement-trains-and-buses": [
-    "test",
+    "regression",
     "FRA-mandated interlocking software testing between Harrison and JSQ will partially suspend PATH for five weekends February–April. Shuttle trains between Newark and Harrison. Free accessible buses between Newark, Harrison, JSQ and Grove St.",
     "Mandated software testing between Harrison and Journal Square",
     "Partial suspensions over five weekends February through April",
@@ -123,5 +123,78 @@
     "Construction",
     "Newark platforms B by track 1 and C by track 2",
     "Harrison uses WTC-bound track"
+  ],
+  "full-name-holiday-routes": [
+    "test",
+    "January 1: Modified Saturday schedule on JSQ-33 via HOB and NWK-WTC.",
+    "January 1 modified Saturday schedule",
+    "JSQ-33 via Hoboken and NWK-WTC operating"
+  ],
+  "added-directional-stop": [
+    "test",
+    "January 3–4, 2026: NWK-WTC and JSQ-33 via HOB every 20 min both ways. JSQ-bound trains stop at Exchange Place. Extra HOB-33 every 10 min.",
+    "Weekend January 3–4 2026",
+    "Both directions on NWK-WTC and JSQ-33 via HOB every 20 minutes",
+    "Stop at Exchange Place toward JSQ",
+    "Temporary additional HOB-33 every 10 minutes"
+  ],
+  "platform-elevator-assistance": [
+    "test",
+    "Mezzanine to platform B elevator out until further notice. Use Passenger Assistance Phone or call 800-234-PATH.",
+    "Newport mezzanine to platform B elevator out until further notice",
+    "Passenger Assistance Phone or 800-234-PATH"
+  ],
+  "escalators-restored": [
+    "test",
+    "Escalators back in service.",
+    "Exchange Place escalators back in service"
+  ],
+  "two-alternate-stations": [
+    "test",
+    "Street-to-mezzanine elevator out. Use Newport or Exchange Place for elevator access.",
+    "Grove Street street-to-mezzanine elevator out",
+    "Newport and Exchange Place are alternatives"
+  ],
+  "concourse-elevator-restored": [
+    "test",
+    "Concourse elevator to tracks 1 and 2 back in service.",
+    "Journal Square concourse elevator to tracks 1 and 2",
+    "Back in service"
+  ],
+  "systemwide-schedule-transfer": [
+    "test",
+    "Monday January 26: PATH plans a Saturday schedule systemwide. Transfer at Grove St between Hoboken/Newport and Exchange Place/WTC.",
+    "Monday January 26 planned systemwide Saturday schedule",
+    "Transfer at Grove Street between Hoboken or Newport and Exchange Place or WTC"
+  ],
+  "light-rail-extra-fare": [
+    "test",
+    "Elevator temporarily out. Use HBLR for elevator access at an extra fare.",
+    "Hoboken elevator temporarily out",
+    "Use HBLR for elevator access",
+    "Additional fare required"
+  ],
+  "shared-track-direction": [
+    "test",
+    "All 14 St and 23 St service temporarily uses the 33 St track.",
+    "All service at 14 St and 23 St temporarily on 33 St track"
+  ],
+  "nightly-closures": [
+    "test",
+    "9 St and 23 St close nightly around 11:59 PM–5 AM for maintenance and cleaning. Use Christopher St, 14 St or 33 St.",
+    "9 St and 23 St close nightly around 11:59 PM to 5 AM",
+    "Maintenance and cleaning",
+    "Christopher St, 14 St or 33 St alternatives"
+  ],
+  "escalator-entrance": [
+    "test",
+    "NY-bound elevator temporarily out. Use the escalator entrance.",
+    "Harrison NY-bound elevator temporarily out",
+    "Use escalator entrance"
+  ],
+  "normal-tracks-resumed": [
+    "test",
+    "Trains departing from normal tracks again.",
+    "Newport trains back on normal tracks"
   ]
 }

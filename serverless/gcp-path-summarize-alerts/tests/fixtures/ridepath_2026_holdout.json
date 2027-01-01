@@ -1,0 +1,115 @@
+[
+  {
+    "case": "full-name-holiday-routes",
+    "cached_on": "2026-01-01",
+    "alert": "1/1 Planned Service: Modified Saturday Schedule. Journal Square-33 Street (via Hoboken) and Newark-World Trade Center lines in service. Schedules: https://ow.ly/xiK250XQijx.",
+    "affected_lines": [
+      "JSQ_33_HOB",
+      "NWK_WTC"
+    ],
+    "affected_stations": []
+  },
+  {
+    "case": "added-directional-stop",
+    "cached_on": "2026-01-04",
+    "alert": "1/3/26-1/4/26 Planned Weekend Service: JSQ-33 via HOB and NWK-WTC running both ways. NWK-WTC every 20. JSQ-33 via HOB every 20, stops at Ex Pl toward JSQ. Temporary additional HOB-33 every 10 min. Schedules: https://ow.ly/xiK250XQijx.",
+    "affected_lines": [
+      "JSQ_33_HOB",
+      "NWK_WTC",
+      "HOB_33"
+    ],
+    "affected_stations": [
+      "Exchange Place"
+    ]
+  },
+  {
+    "case": "platform-elevator-assistance",
+    "cached_on": "2026-01-04",
+    "alert": "At Newport, elevator from mezz to platform B out of service until further notice. Use Passenger Assistance Phone or call 800-234-PATH for help.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Newport"
+    ]
+  },
+  {
+    "case": "escalators-restored",
+    "cached_on": "2026-01-10",
+    "alert": "Escalators at Exchange Place are back in service.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Exchange Place"
+    ]
+  },
+  {
+    "case": "two-alternate-stations",
+    "cached_on": "2026-01-18",
+    "alert": "At Grove St, elevator from street to mezz is out of service. Please use Newport or Exchange Place stations if you require elevator service.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Grove Street"
+    ]
+  },
+  {
+    "case": "concourse-elevator-restored",
+    "cached_on": "2026-01-21",
+    "alert": "At JSQ, concourse elevator connecting platform with trks 1&2 back in service after earlier outage.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Journal Square"
+    ]
+  },
+  {
+    "case": "systemwide-schedule-transfer",
+    "cached_on": "2026-01-25",
+    "alert": "PATH service changes: Mon 1/26: PATH plans to run a Saturday schedule system-wide: https://www.panynj.gov/path/en/schedules-maps/weekend-schedules.html. Customers traveling between Hoboken/Newport and Exchange Pl/WTC, change at Grove St.",
+    "affected_lines": [],
+    "affected_stations": []
+  },
+  {
+    "case": "light-rail-extra-fare",
+    "cached_on": "2026-01-29",
+    "alert": "Hoboken elevator is temporarily out of service. Riders requiring elevator please take HBLR (additional fare required).",
+    "affected_lines": [],
+    "affected_stations": [
+      "Hoboken"
+    ]
+  },
+  {
+    "case": "shared-track-direction",
+    "cached_on": "2026-02-01",
+    "alert": "All service at 14 St and 23 St temporarily running from 33 St track. We will issue an update when trains resume service from their normal tracks.",
+    "affected_lines": [],
+    "affected_stations": [
+      "14th Street",
+      "23rd Street"
+    ]
+  },
+  {
+    "case": "nightly-closures",
+    "cached_on": "2026-02-02",
+    "alert": "9 St and 23 St stations close every night from about 11:59 PM to 5:00 AM for maintenance and cleaning. Please use Christopher St, 14 St, or 33 St stations instead.",
+    "affected_lines": [],
+    "affected_stations": [
+      "9th Street",
+      "23rd Street"
+    ]
+  },
+  {
+    "case": "escalator-entrance",
+    "cached_on": "2026-02-02",
+    "alert": "Harrison NY-bound elevator is temporarily out of service. Please use the escalator entrance.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Harrison"
+    ]
+  },
+  {
+    "case": "normal-tracks-resumed",
+    "cached_on": "2026-02-02",
+    "alert": "Trains at Newport are once again departing from their normal tracks after an earlier service adjustment.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Newport"
+    ]
+  }
+]

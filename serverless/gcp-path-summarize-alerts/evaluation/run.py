@@ -12,6 +12,7 @@ from pathlib import Path
 import gepa
 import requests
 
+from src.llm.summarizer import AREA_RULES
 
 ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "evaluation"
@@ -201,7 +202,7 @@ class Experiment:
         if not path.exists():
             response = self.call(
                 "reflect",
-                text=f"Optimize for {self.speed} PATH summaries. Prioritize factual accuracy, coverage and exact tags, then clarity, brevity, lower token cost and latency.\n"
+                text=f"Optimize for {self.speed} PATH summaries. These fixed rules already apply and need not be repeated: {AREA_RULES} Prioritize factual accuracy, coverage and exact tags, then clarity, brevity, lower token cost and latency.\n"
                 + prompt,
             )
             path.write_text(json.dumps(response, indent=2))

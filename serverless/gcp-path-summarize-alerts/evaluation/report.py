@@ -8,12 +8,12 @@ from statistics import mean, median
 
 from evaluation.check import regressions
 from evaluation.run import dataset, SEED, previous_prompt
-from src.llm.summarizer import RULES
+from src.llm.summarizer import AREA_RULES, RULES
 
 MODELS = {"fast": "Helium · minimal", "slow": "Astra · medium"}
 PHASES = {
     "previous": "Before · prior GEPA",
-    "seed": "Starter",
+    "seed": "Area fix · starter",
     "gepa": "After · new GEPA run",
 }
 
@@ -34,7 +34,7 @@ def totals(rows):
 
 def collect(folder):
     cases = {r["case"]: r for r in dataset() if r["split"] in ("test", "regression")}
-    data = dict(cases=cases, rules=RULES, seed=SEED, models={})
+    data = dict(cases=cases, rules=RULES + "\n" + AREA_RULES, seed=SEED, models={})
     for speed in MODELS:
         d = folder / speed
         search = json.loads((d / "search.json").read_text())
@@ -71,6 +71,20 @@ def collect(folder):
         data["models"][speed] = dict(
             search=search,
             previous=RULES + "\n" + previous_prompt(speed),
+            splits={
+                split: {
+                    phase: totals(
+                        [
+                            r
+                            for r in rows
+                            if r["phase"] == phase
+                            and cases[r["case"]]["split"] == split
+                        ]
+                    )
+                    for phase in PHASES
+                }
+                for split in ("test", "regression")
+            },
             proposals=len(revisions),
             evaluations=len(trials),
             summary=summary,
@@ -101,7 +115,7 @@ header,section{margin-bottom:36px}h1,h2,h3{line-height:1.15;letter-spacing:-.03e
 @media(max-width:800px){main{grid-template-columns:1fr}table{font-size:14px}button{font-size:13px;padding:6px 10px}}@media print{nav{display:none}section{break-inside:avoid}body{font-size:11px}}
 select{padding:9px;font:inherit;color:#193551;border:1px solid #bccbd9;border-radius:8px}tr.group td{text-align:left;background:#dce4ee;color:#193551;font-weight:bold}section{scroll-margin-top:100px}</style>
 <header><small>PATH TIMES &nbsp; / &nbsp; OFFLINE EVALUATION</small><h1>PATH alerts · Area extraction</h1>
-<p>Each model ran once per notice per version. The first column reruns the previous native pipeline. The next two use native extraction with a starter prompt and with the GEPA selection.</p>
+<p>Twelve new real notices test generalization. Six previously reviewed notices check regressions, including the replacement shuttle. Each model ran once per notice per version. The first column reruns the previous native pipeline. The next two use revised extraction with a starter prompt and with the GEPA selection.</p>
 <p><b>Strict pass</b> requires exact route and station sets, every listed fact and no unsupported claim. GPT-6.2 Sol graded the facts and wording without model or phase labels. Tags use exact set equality. Coverage averages each notice’s fraction of retained facts.</p>
 <p>Cost is estimated USD per alert from token usage. Latency measures inference inside the inference worker, excluding queueing, HTTP transit to the service and grading. No Firestore cache or stadium searches. The source dates are feed timestamps or Android cache dates. This small sample gives directional estimates.</p></header>
 <nav><button aria-pressed="true" data-choice="all">Both models</button><button data-choice="fast">Helium</button><button data-choice="slow">Astra</button><select aria-label="Alert set" id="set"><option value="all">All alerts</option><option value="test">New holdout</option><option value="regression">Prior six</option><option value="flags">After · flagged only</option></select></nav>"""
@@ -129,6 +143,8 @@ select{padding:9px;font:inherit;color:#193551;border:1px solid #bccbd9;border-ra
             f'<section data-speed="{speed}"><h2>{model}</h2><p>{decision}</p><div><table><tr><th>Pipeline</th><th>Strict pass</th><th>Supported</th><th>Exact tags</th><th>Coverage</th><th>Mean cost</th><th>Median</th><th>Mean</th></tr>'
         )
         for title, metrics in [
+            ("New holdout", item["splits"]["test"]),
+            ("Prior six", item["splits"]["regression"]),
             ("All alerts", item["summary"]),
         ]:
             out.append(f'<tr class="group"><td colspan="8">{title}</td></tr>')

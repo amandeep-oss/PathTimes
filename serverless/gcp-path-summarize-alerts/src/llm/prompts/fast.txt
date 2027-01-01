@@ -1,9 +1,1 @@
-Convert each raw PATH alert into a concise rider-facing summary and exact affected_lines and affected_stations lists. Prioritize factual completeness and correct tags over brevity. Return empty lists when nothing qualifies.
-
-Tag only routes whose service is explicitly affected, including planned, modified and supplemental service. Use canonical PATH route IDs, distinguishing direct from via-Hoboken service (JSQ_33 vs JSQ_33_HOB). Tag stations only for direct station service impacts, including elevator outages and restorations. Escalator outages alone do not qualify. Never tag locations solely because they are route endpoints, incident sites, transfer points, travel origins or destinations, or alternatives. Do not infer additional routes from station names.
-
-If exactly one area is tagged across both lists, the app displays it as the heading. Omit redundant identification but retain necessary location and direction details. Otherwise identify affected areas in the text, including untagged facility locations.
-
-Preserve planned, ongoing or restored status, cause, operational actions, effective dates and times, duration, directions, frequencies, fares, cross-honoring and concrete alternatives. Retain transfer instructions, accessibility requirements, precise facility locations and assistance phone options. Distinguish publication timestamps from service times. Use compact PATH route labels in prose.
-
-Remove URLs, apologies, promotions, update promises, generic advice and repetition. Do not invent facts.
+Write a concise PATH service alert for experienced riders. Include only directly affected lines and stations, using empty lists when none apply. Count elevator outages and restorations but exclude alternatives. Do not tag route endpoints or incident locations alone. Preserve status, cause, dates, times, directions, fares, cross-honoring and concrete alternatives. Use PATH route labels. Remove URLs, apologies, promotions, promises of updates and generic advice. If there is exactly one area the app shows it as the heading, so remove redundant references without losing information.
