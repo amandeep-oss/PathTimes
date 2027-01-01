@@ -67,6 +67,20 @@ class BackendTests(TestCase):
         self.assertEqual(token.audience, "https://worker.run.app")
         self.assertEqual(token.service_account_email, "caller@example.com")
 
+    def test_token_accounting(self):
+        from dspy import track_usage
+        from src.llm.dspy_utils import FAST_MODEL_NAME, usage_from_tracker
+
+        with track_usage() as tracker:
+            tracker.add_usage(
+                FAST_MODEL_NAME, {"prompt_tokens": 40, "completion_tokens": 10}
+            )
+            tracker.add_usage(
+                FAST_MODEL_NAME, {"prompt_tokens": 12, "completion_tokens": 2}
+            )
+        usage, _ = usage_from_tracker(tracker, LlmType.FAST, FAST_MODEL_NAME)
+        self.assertEqual((usage.prompt_tokens, usage.output_tokens), (52, 12))
+
     def test_cache_version(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -148,12 +162,14 @@ class BackendTests(TestCase):
         def respond(request):
             payload = json.loads(request.content)
             self.assertEqual(payload["tools"][0]["type"], "web_search")
+            self.assertEqual(payload["model"], "gpt-6.3-astra")
+            self.assertEqual(payload["reasoning"], {"effort": "medium"})
             return httpx.Response(
                 200,
                 json={
                     "id": "resp_1",
                     "object": "response",
-                    "model": "gpt-5.2",
+                    "model": "gpt-6.3-astra",
                     "status": "completed",
                     "usage": {
                         "input_tokens": 1000,
@@ -197,7 +213,7 @@ class BackendTests(TestCase):
         with patch.object(stadium, "OpenAI", fake_client):
             match, cost = stadium.lookup_event(NOTICE, NOW)
             self.assertEqual(match.name, "Home vs Away")
-            self.assertEqual(cost, Decimal("0.01315"))
+            self.assertEqual(cost, Decimal("0.022"))
             event["source_url"] = URL + "/unverified"
             self.assertIsNone(stadium.lookup_event(NOTICE, NOW)[0])
 

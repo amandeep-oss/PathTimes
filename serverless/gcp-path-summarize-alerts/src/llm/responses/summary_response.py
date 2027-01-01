@@ -10,7 +10,7 @@ from ..types import LlmType
 from ..dspy_utils import (
     UsageResult,
     ModuleCallResult,
-    usage_from_prediction,
+    usage_from_tracker,
     lm_for_type,
 )
 from .base import BaseResponse, LoggerLike
@@ -21,7 +21,7 @@ SUMMARY_TEMPLATE = BaseResponse.load_prompt("summary_prompt.txt")
 
 
 class SummarySignature(dspy.Signature):
-    f"""{SUMMARY_TEMPLATE}"""
+    __doc__ = SUMMARY_TEMPLATE
 
     alert: str = dspy.InputField(desc="Normalized alert text to summarize.")
     summary: str = dspy.OutputField(desc="Concise user-facing summary.")
@@ -36,11 +36,11 @@ class SummaryModule(dspy.Module):
 
     @override
     def forward(self, alert: str) -> ModuleCallResult:
-        with dspy.context(lm=self._lm):
+        with dspy.context(lm=self._lm), dspy.track_usage() as tracker:
             prediction = self._predict(alert=alert)
         model_name = self._lm.model
-        generation, pricing = usage_from_prediction(
-            prediction,
+        generation, pricing = usage_from_tracker(
+            tracker,
             llm_type=self._llm_type,
             model_name=model_name,
         )

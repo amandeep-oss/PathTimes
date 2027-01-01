@@ -10,7 +10,7 @@ from ..types import LlmType
 from ..dspy_utils import (
     UsageResult,
     ModuleCallResult,
-    usage_from_prediction,
+    usage_from_tracker,
     lm_for_type,
 )
 from .base import BaseResponse, LoggerLike
@@ -19,7 +19,7 @@ REMOVE_SINGLE_AREA_TEMPLATE = BaseResponse.load_prompt("remove_single_area_promp
 
 
 class RemoveSingleAreaSignature(dspy.Signature):
-    f"""{REMOVE_SINGLE_AREA_TEMPLATE}"""
+    __doc__ = REMOVE_SINGLE_AREA_TEMPLATE
 
     text: str = dspy.InputField(desc="Current summary text.")
     single_area: str = dspy.InputField(desc="Area/line/station to remove if alone.")
@@ -36,11 +36,11 @@ class RemoveSingleAreaModule(dspy.Module):
 
     @override
     def forward(self, text: str, single_area: str) -> ModuleCallResult:
-        with dspy.context(lm=self._lm):
+        with dspy.context(lm=self._lm), dspy.track_usage() as tracker:
             prediction = self._predict(text=text, single_area=single_area)
         model_name = self._lm.model
-        generation, pricing = usage_from_prediction(
-            prediction,
+        generation, pricing = usage_from_tracker(
+            tracker,
             llm_type=LlmType.FAST,
             model_name=model_name,
         )

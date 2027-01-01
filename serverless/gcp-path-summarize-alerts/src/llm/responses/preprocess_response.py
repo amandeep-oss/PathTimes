@@ -10,7 +10,7 @@ from ..types import LlmType
 from ..dspy_utils import (
     UsageResult,
     ModuleCallResult,
-    usage_from_prediction,
+    usage_from_tracker,
     lm_for_type,
 )
 from .base import BaseResponse, LoggerLike
@@ -19,7 +19,7 @@ PREPROCESS_TEMPLATE = BaseResponse.load_prompt("preprocess_prompt.txt")
 
 
 class PreprocessSignature(dspy.Signature):
-    f"""{PREPROCESS_TEMPLATE}"""
+    __doc__ = PREPROCESS_TEMPLATE
 
     alert: str = dspy.InputField(desc="Raw alert text to normalize.")
     cleaned_text: str = dspy.OutputField(desc="Normalized, compact alert.")
@@ -35,11 +35,11 @@ class PreprocessModule(dspy.Module):
 
     @override
     def forward(self, alert: str) -> ModuleCallResult:
-        with dspy.context(lm=self._lm):
+        with dspy.context(lm=self._lm), dspy.track_usage() as tracker:
             prediction = self._predict(alert=alert)
         model_name = self._lm.model
-        generation, pricing = usage_from_prediction(
-            prediction,
+        generation, pricing = usage_from_tracker(
+            tracker,
             llm_type=LlmType.FAST,
             model_name=model_name,
         )

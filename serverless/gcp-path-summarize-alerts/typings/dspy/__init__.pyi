@@ -2,6 +2,10 @@ from __future__ import annotations
 
 from typing import Any, ContextManager, Dict, Iterable, List, TypeVar
 
+from .utils.usage_tracker import UsageTracker
+
+def track_usage() -> ContextManager[UsageTracker]: ...
+
 T = TypeVar("T")
 
 class LM:

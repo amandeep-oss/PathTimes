@@ -11,7 +11,7 @@ from src.models import AffectedLines, AffectedStations
 from ..dspy_utils import (
     UsageResult,
     ModuleCallResult,
-    usage_from_prediction,
+    usage_from_tracker,
     lm_for_type,
 )
 from .base import BaseResponse, LoggerLike
@@ -20,7 +20,7 @@ AREAS_TEMPLATE = BaseResponse.load_prompt("areas_prompt.txt")
 
 
 class AffectedAreasSignature(dspy.Signature):
-    f"""{AREAS_TEMPLATE}"""
+    __doc__ = AREAS_TEMPLATE
 
     alert: str = dspy.InputField(desc="Complete non-elevator alert text.")
     affected_lines: AffectedLines | None = dspy.OutputField(
@@ -40,7 +40,7 @@ class AffectedAreasModule(dspy.Module):
 
     @override
     def forward(self, alert: str) -> ModuleCallResult:
-        with dspy.context(lm=self._lm):
+        with dspy.context(lm=self._lm), dspy.track_usage() as tracker:
             prediction = self._predict(alert=alert)
         model_name = self._lm.model
         lines: AffectedLines | None = getattr(prediction, "affected_lines", None)
@@ -51,8 +51,8 @@ class AffectedAreasModule(dspy.Module):
         structured_prediction = dspy.Prediction(
             alert=alert, affected_lines=lines, affected_stations=stations
         )
-        generation, pricing = usage_from_prediction(
-            structured_prediction,
+        generation, pricing = usage_from_tracker(
+            tracker,
             llm_type=self._llm_type,
             model_name=model_name,
         )

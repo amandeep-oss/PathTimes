@@ -1,8 +1,8 @@
 # PATH alert summaries on Cloud Run
 
 Android calls the staging API when the developer option for AI summaries is enabled.
-The API returns cached GPT-5.2 results first. On a miss it queues a background
-upgrade and returns a cached or newly generated Gemini 2.5 Flash summary.
+The API returns cached GPT-6.3 Astra (medium reasoning) results first. On a miss it queues a background
+upgrade and returns a cached or newly generated Gemini Helium (minimal thinking) summary.
 The fast cache lasts five minutes and the upgraded cache lasts one day.
 Gemini calls use the global Vertex endpoint. Cloud Run and Cloud Tasks run in
 `us-central1` in project `underthehudson`.

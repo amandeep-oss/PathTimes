@@ -11,7 +11,7 @@ from src.models import AffectedLines, AffectedStations
 from ..dspy_utils import (
     UsageResult,
     ModuleCallResult,
-    usage_from_prediction,
+    usage_from_tracker,
     lm_for_type,
 )
 from .base import BaseResponse, LoggerLike
@@ -20,7 +20,7 @@ ELEVATOR_AREAS_TEMPLATE = BaseResponse.load_prompt("elevator_areas_prompt.txt")
 
 
 class ElevatorAffectedAreasSignature(dspy.Signature):
-    """{ELEVATOR_AREAS_TEMPLATE}"""
+    __doc__ = ELEVATOR_AREAS_TEMPLATE
 
     alert: str = dspy.InputField(desc="Elevator-specific alert text.")
     affected_stations: AffectedStations | None = dspy.OutputField(
@@ -36,7 +36,7 @@ class ElevatorAffectedAreasModule(dspy.Module):
 
     @override
     def forward(self, alert: str) -> ModuleCallResult:
-        with dspy.context(lm=self._lm):
+        with dspy.context(lm=self._lm), dspy.track_usage() as tracker:
             prediction = self._predict(alert=alert)
         model_name = self._lm.model
         stations: AffectedStations | None = getattr(
@@ -46,8 +46,8 @@ class ElevatorAffectedAreasModule(dspy.Module):
         structured_prediction = dspy.Prediction(
             alert=alert, affected_lines=None, affected_stations=stations
         )
-        generation, pricing = usage_from_prediction(
-            structured_prediction,
+        generation, pricing = usage_from_tracker(
+            tracker,
             llm_type=LlmType.FAST,
             model_name=model_name,
         )
