@@ -44,7 +44,6 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State as ComposeState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -59,7 +58,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ca.amandeep.path.DeveloperStatus
-import ca.amandeep.path.data.model.State as PathState
 import ca.amandeep.path.main.core.ArrivalsUiModel
 import ca.amandeep.path.main.core.MainUiModel
 import ca.amandeep.path.main.core.Result
@@ -90,6 +88,8 @@ import ui.main.OverflowItems
 import kotlin.system.measureTimeMillis
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import androidx.compose.runtime.State as ComposeState
+import ca.amandeep.path.data.model.State as PathState
 
 @Composable
 fun MainScreen(
@@ -468,20 +468,24 @@ fun LoadedScreen(
                 requireOptionalLocationItem(spacingModifier)
 
                 val alertsModel = when (val uiModelAlerts = uiModel.alerts) {
-                    is Result.Valid -> uiModelAlerts.copy(
-                        data = uiModelAlerts.data.copy(
-                            alerts = uiModelAlerts.data.alerts
-                                .filter {
-                                    if (userState.showElevatorAlerts) {
-                                        true
-                                    } else {
-                                        !it.isElevator
-                                    }
-                                }.toImmutableList(),
-                        ),
-                    )
+                    is Result.Valid -> {
+                        uiModelAlerts.copy(
+                            data = uiModelAlerts.data.copy(
+                                alerts = uiModelAlerts.data.alerts
+                                    .filter {
+                                        if (userState.showElevatorAlerts) {
+                                            true
+                                        } else {
+                                            !it.isElevator
+                                        }
+                                    }.toImmutableList(),
+                            ),
+                        )
+                    }
 
-                    else -> uiModelAlerts
+                    else -> {
+                        uiModelAlerts
+                    }
                 }
                 ExpandableAlerts(
                     modifier = spacingModifier,

@@ -31,16 +31,11 @@ import androidx.compose.ui.unit.dp
 import ca.amandeep.path.strings.R
 import ca.amandeep.ui.core.theme.PATHTheme
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.PermissionsRequired
+import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
-/**
- * A composable that will show a [PermissionsRequired] composable if the user has not granted
- * the location permissions.
- */
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 @CheckResult
@@ -53,17 +48,18 @@ fun requireOptionalLocationItem(
     var doNotShowRationale by rememberSaveable { mutableStateOf(false) }
     var doNotShowSettingsRationale by rememberSaveable { mutableStateOf(false) }
 
-    val coarseLocationState = rememberPermissionState(ACCESS_COARSE_LOCATION)
+    var requested by rememberSaveable { mutableStateOf(false) }
     val locationStates = rememberMultiplePermissionsState(
         listOf(
             ACCESS_COARSE_LOCATION,
             ACCESS_FINE_LOCATION,
         ),
+        onPermissionsResult = { requested = true },
     )
 
     val permissionsGranted =
         locationStates.permissions
-            .filter { it.hasPermission }
+            .filter { it.status.isGranted }
             .map { it.permission }
             .toImmutableList()
     LaunchedEffect(permissionsGranted, permissionsUpdated) {
@@ -71,45 +67,31 @@ fun requireOptionalLocationItem(
     }
 
     return { modifier ->
-        // TODO Upgrade to the new accompanist permissions API
-        PermissionsRequired(
-            locationStates,
-            permissionsNotGrantedContent = {
-                if (!doNotShowRationale) {
-                    PermissionsUi(
-                        modifier = modifier,
-                        rationaleText = if (coarseLocationState.hasPermission) {
-                            stringResource(R.string.precise_location_rationale)
-                        } else {
-                            stringResource(R.string.location_rationale)
-                        },
-                        allowButtonText = stringResource(R.string.allow),
-                        allowButtonAction = { locationStates.launchMultiplePermissionRequest() },
-                        denyButtonText = stringResource(R.string.deny),
-                        denyButtonAction = { doNotShowRationale = true },
-                    )
-                }
-            },
-            permissionsNotAvailableContent = {
+        if (!locationStates.allPermissionsGranted) {
+            val rationale = stringResource(
+                if (ACCESS_COARSE_LOCATION in permissionsGranted) R.string.precise_location_rationale else R.string.location_rationale,
+            )
+            if (requested && !locationStates.shouldShowRationale) {
                 if (!doNotShowSettingsRationale) {
                     PermissionsUi(
                         modifier = modifier,
-                        rationaleText = (
-                            if (coarseLocationState.hasPermission) {
-                                stringResource(R.string.precise_location_rationale)
-                            } else {
-                                stringResource(R.string.location_rationale)
-                            }
-                        ) +
-                            "\n" + stringResource(R.string.grant_settings_access),
+                        rationaleText = rationale + "\n" + stringResource(R.string.grant_settings_access),
                         allowButtonText = stringResource(R.string.open_settings),
                         allowButtonAction = { navigateToSettingsScreen(ctx) },
                         denyButtonText = stringResource(R.string.dont_ask_again),
                         denyButtonAction = { doNotShowSettingsRationale = true },
                     )
                 }
-            },
-        ) {
+            } else if (!doNotShowRationale) {
+                PermissionsUi(
+                    modifier = modifier,
+                    rationaleText = rationale,
+                    allowButtonText = stringResource(R.string.allow),
+                    allowButtonAction = { locationStates.launchMultiplePermissionRequest() },
+                    denyButtonText = stringResource(R.string.deny),
+                    denyButtonAction = { doNotShowRationale = true },
+                )
+            }
         }
     }
 }

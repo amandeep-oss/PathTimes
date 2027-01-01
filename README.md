@@ -16,7 +16,7 @@ Some features of the app:
 * Show PATH alerts specific to each line when seeing a train's ETA, so you know right away if your train is delayed.
 
 ## Development
-[![Build with Gradle](https://github.com/amandeepg/PathTimes/actions/workflows/gradle.yml/badge.svg)](https://github.com/amandeepg/PathTimes/actions/workflows/gradle.yml)
+[![Build with Gradle](https://github.com/amandeep-oss/PathTimes/actions/workflows/gradle.yml/badge.svg)](https://github.com/amandeep-oss/PathTimes/actions/workflows/gradle.yml)
 
 The Android app fetches arrivals and alerts directly from PATH. For optional AI summaries, it sends alert text to the [Google Cloud backend](serverless/gcp-path-summarize-alerts/README.md).
 
@@ -25,11 +25,40 @@ Android app built with:
 * UI in 100% [Jetpack Compose](https://developer.android.com/jetpack/compose)
 * [Kotlin Flow](https://kotlinlang.org/docs/flow.html)
 * [Android ViewModels](https://developer.android.com/topic/libraries/architecture/viewmodel)
-* Screenshot generation with [Paparazzi](https://github.com/cashapp/paparazzi)
-* Framing screenshots with [framer](https://github.com/amandeepg/framer)
+* Marketing images with [App Store Screenshot Tools](https://github.com/amandeepg/AppStoreMarketingScreenshotsTools)
+
+### Build and test
+
+Use JDK 25 and Android SDK 37.2. The app runs without Firebase for local
+development. Place the project’s `google-services.json` in `android/app/` to
+enable Firebase integration.
+
+```sh
+cd android
+./gradlew build
+```
+
+### Marketing screenshots
+
+Start Docker and build the shared image in the sibling
+`AppStoreMarketingScreenshotsTools` checkout with `./docker/build-image.sh`.
+Set `MARKETING_TOOLS_REPO_DIR` if the checkout is elsewhere. From the PathTimes
+repository root, run the following command to generate all four PNG and WebP pairs.
+
+```sh
+./scripts/generate_marketing_screenshots.sh --webp
+```
+
+Edit [captions and layouts](android/images/frames/marketing_jobs.yaml) and
+[Pixel 9 previews](android/app/src/marketing/kotlin/ca/amandeep/path/ui/main/MarketingScreenshots.kt).
+The runner clears temporary marketing references and replaces the contents
+of [the export directory](android/images/frames/output/) after successful rendering.
+Keep WebPs in Git. PNGs are local Play Store exports. Omitting `--webp` replaces
+the set with PNGs only.
 
 ## Screenshots
-<a href="https://raw.githubusercontent.com/amandeepg/PATHTimes/master/images/framescr1.webp"><img src="android/images/framescr1.webp" width="45%"/></a> 
-<a href="https://raw.githubusercontent.com/amandeepg/PATHTimes/master/images/framescr2.webp"><img src="android/images/framescr2.webp" width="45%"/></a> 
-<a href="https://raw.githubusercontent.com/amandeepg/PATHTimes/master/images/framescr3.webp"><img src="android/images/framescr3.webp" width="45%"/></a> 
-<a href="https://raw.githubusercontent.com/amandeepg/PATHTimes/master/images/framescr4.webp"><img src="android/images/framescr4.webp" width="45%"/></a> 
+<a href="android/images/frames/output/01-arrivals.webp"><img src="android/images/frames/output/01-arrivals.webp" alt="Live PATH arrivals" width="45%"/></a>
+<a href="android/images/frames/output/02-alerts.webp"><img src="android/images/frames/output/02-alerts.webp" alt="Alerts by train line" width="45%"/></a>
+
+<a href="android/images/frames/output/03-themes.webp"><img src="android/images/frames/output/03-themes.webp" alt="Light and dark themes" width="45%"/></a>
+<a href="android/images/frames/output/04-short-names.webp"><img src="android/images/frames/output/04-short-names.webp" alt="Abbreviated station names" width="45%"/></a>

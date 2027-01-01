@@ -1,0 +1,32 @@
+defaults:
+  default_color: '#FFFFFF'
+  font: Google Sans Flex
+  color: center
+  tolerance: 80
+  zero_alpha_threshold: 50
+  device_width_ratio: 0.78
+  # The single-phone renderer crops the guide above the phone and samples the first blue row for the caption.
+  device_frame: blue.png
+  screenshot_directory: ../../build/app/intermediates/debug/updateDebugMarketingDefaultTestSuite/results/rendered/ca/amandeep/path/ui/main/MarketingScreenshotsKt
+jobs:
+  - name: arrivals
+    text: '<color="#E27B17">Real-time</color> trains at<br>nearest stations.'
+    screenshot: 'Arrivals_Night_.*_0\.png'
+    output: output/01-arrivals.png
+  - name: alerts
+    text: 'Grouped <color="#E27B17">alerts</color><br>by train line.'
+    device_width_ratio: 0.745
+    screenshot: 'Alerts_Day_.*_0\.png'
+    output: output/02-alerts.png
+  - name: themes
+    text: 'Switch between<br><color="#F3CFAD">light</color> and <color="#3A1D00">dark</color>'
+    device_frame: blue-overlap.png
+    layout: overlapping
+    screenshots:
+      - {screenshot: 'Arrivals_Day_.*_0\.png', width: 0.59, x: 0.353, y: 0.596, rotation: -4}
+      - {screenshot: 'Arrivals_Night_.*_0\.png', width: 0.59, x: 0.647, y: 0.735, rotation: 4}
+    output: output/03-themes.png
+  - name: short_names
+    text: 'Get the information<br>you need, <color="#E27B17">fast</color>.'
+    screenshot: 'ShortNames_Night_.*_0\.png'
+    output: output/04-short-names.png

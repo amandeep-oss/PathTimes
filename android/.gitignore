@@ -322,3 +322,5 @@ gradlew.bat
 .kotlin/sessions
 .aider*
 .zed
+# Disposable Pixel 9 references from the shared marketing runner
+/app/src/marketingDefaultDebug/

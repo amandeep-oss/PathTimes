@@ -22,10 +22,6 @@ pluginManagement {
 plugins {
     // See https://splitties.github.io/refreshVersions
     id("de.fayard.refreshVersions") version "0.60.6"
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
-////                                                   # available:"0.10.0"
-////                                                   # available:"1.0.0-rc-1"
-////                                                   # available:"1.0.0"
 }
 
 refreshVersions {
@@ -44,5 +40,5 @@ dependencyResolutionManagement {
 rootProject.name = "PATH"
 
 gradle.beforeProject {
-    buildDir = file("${project.rootProject.rootDir}/build/${project.name}")
+    if (this != rootProject) layout.buildDirectory.set(rootProject.layout.projectDirectory.dir("build/$name"))
 }

@@ -267,41 +267,49 @@ private fun AlertData.asSingleAlert(
     userState: UserState,
 ): AlertData.Single {
     val singleAlert = when (this) {
-        is AlertData.Single -> this
-
-        is AlertData.GroupedRaw -> main
-
-        is AlertData.GroupedWithLlm -> main.let { alertMain ->
-            if (!userState.debugOptions.aiSummarizeAlerts) {
-                return@let original.asSingleAlert(userState)
-            }
-
-            val modelStrSimple = modelName.lowercase().let {
-                when {
-                    "o3-mini" in it -> "o3m"
-                    "us.meta.llama3" in it -> "l3"
-                    "gpt-4o" in it -> "4o"
-                    "haiku" in it -> "haiku"
-                    "gemini-2.0-flash" in it -> "g2f"
-                    "chat-v3" in it -> "v3"
-                    "deepseek-r1" in it -> "r1"
-                    "scout" in it -> "scout"
-                    "maverick" in it -> "maverick"
-                    "gemini-2.5-pro" in it -> "g25p"
-                    "quasar-alpha" in it -> "qa"
-                    else -> it
-                }
-            }
-            alertMain.copy(
-                text = listOfNotNull(
-                    "✦",
-                    "($modelStrSimple)".takeIf { userState.debugOptions.showModelName },
-                    alertMain.text,
-                ).joinToString(" "),
-            )
+        is AlertData.Single -> {
+            this
         }
 
-        else -> throw IllegalArgumentException()
+        is AlertData.GroupedRaw -> {
+            main
+        }
+
+        is AlertData.GroupedWithLlm -> {
+            main.let { alertMain ->
+                if (!userState.debugOptions.aiSummarizeAlerts) {
+                    return@let original.asSingleAlert(userState)
+                }
+
+                val modelStrSimple = modelName.lowercase().let {
+                    when {
+                        "o3-mini" in it -> "o3m"
+                        "us.meta.llama3" in it -> "l3"
+                        "gpt-4o" in it -> "4o"
+                        "haiku" in it -> "haiku"
+                        "gemini-2.0-flash" in it -> "g2f"
+                        "chat-v3" in it -> "v3"
+                        "deepseek-r1" in it -> "r1"
+                        "scout" in it -> "scout"
+                        "maverick" in it -> "maverick"
+                        "gemini-2.5-pro" in it -> "g25p"
+                        "quasar-alpha" in it -> "qa"
+                        else -> it
+                    }
+                }
+                alertMain.copy(
+                    text = listOfNotNull(
+                        "✦",
+                        "($modelStrSimple)".takeIf { userState.debugOptions.showModelName },
+                        alertMain.text,
+                    ).joinToString(" "),
+                )
+            }
+        }
+
+        else -> {
+            throw IllegalArgumentException()
+        }
     }
     return singleAlert
 }

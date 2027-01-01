@@ -1,16 +1,18 @@
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id 'com.android.library'
-    id 'kotlin-parcelize'
     id 'com.google.devtools.ksp'
-    id 'org.jetbrains.kotlin.android'
     id 'org.jmailen.kotlinter'
 }
 
 android {
     namespace 'ca.amandeep.path.data'
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         minSdk 29
@@ -18,32 +20,21 @@ android {
         consumerProguardFiles "consumer-rules.pro"
     }
 
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-        }
-    }
     kotlin {
-        jvmToolchain {
-            languageVersion.set(JavaLanguageVersion.of(project.rootProject.file(".java-version").getText().trim()))
-            vendor.set(JvmVendorSpec.ADOPTIUM)
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_25)
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
-    }
-    kotlinOptions {
-        jvmTarget = '17'
-        freeCompilerArgs += "-opt-in=kotlin.RequiresOptIn"
+        sourceCompatibility JavaVersion.VERSION_25
+        targetCompatibility JavaVersion.VERSION_25
     }
 
     buildFeatures {
         buildConfig = true
     }
 
-    packagingOptions {
+    packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
@@ -53,26 +44,9 @@ android {
     }
 }
 
-java {
-    toolchain {
-        languageVersion.set(JavaLanguageVersion.of(project.rootProject.file(".java-version").getText().trim()))
-        vendor.set(JvmVendorSpec.ADOPTIUM)
-    }
-}
-
-java {
-    sourceCompatibility JavaVersion.VERSION_17
-    targetCompatibility JavaVersion.VERSION_17
-}
-
-tasks.withType(KotlinCompile) {
-    //noinspection GrDeprecatedAPIUsage
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-}
-
 dependencies {
+    ktlint "io.nlopez.compose.rules:ktlint:_"
+    implementation platform(AndroidX.compose.bom)
     implementation(project(":util"))
     implementation(project(":prefs"))
     api(project(":json"))
@@ -80,8 +54,6 @@ dependencies {
     implementation AndroidX.work.runtimeKtx
     implementation KotlinX.collections.immutable
 
-    //noinspection GradleDependency breaking permissions changes, TODO handle them
-    implementation Google.accompanist.permissions
     implementation Google.android.playServices.location
 
     implementation Square.moshi.adapters
@@ -89,6 +61,7 @@ dependencies {
     implementation Square.retrofit2.converter.moshi
     implementation Square.retrofit2.converter.scalars
     implementation Square.retrofit2
+    implementation Square.okHttp3
     ksp Square.moshi.kotlinCodegen
     debugImplementation "com.github.chuckerteam.chucker:library:_"
     releaseImplementation "com.github.chuckerteam.chucker:library-no-op:_"
@@ -98,8 +71,8 @@ dependencies {
     implementation 'com.github.ajalt:timberkt:_'
     implementation JakeWharton.timber
 
-    implementation AndroidX.compose.ui.tooling
-    debugImplementation AndroidX.compose.ui.toolingPreview
+    implementation AndroidX.compose.ui.toolingPreview
+    debugImplementation AndroidX.compose.ui.tooling
 
     testImplementation(Testing.junit4)
     testImplementation "com.google.truth:truth:_"

@@ -19,29 +19,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ca.amandeep.path.R
 
 @Composable
-fun StatusBar(
-    modifier: Modifier = Modifier,
-    includeNotifs: Boolean = false,
-) {
-    val height = 36
-    val dpTpSp = 0.55f
-    val paddingRatio = 0.3f
+fun StatusBar(modifier: Modifier = Modifier) {
+    val height = 51.dp
+    val fontSize = 14.sp
 
     Box(
         modifier = modifier
-            .height(height.dp)
+            .height(height)
             .fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
+                .align(Alignment.Center)
                 .fillMaxWidth()
-                .padding(horizontal = 25.dp, vertical = (height * paddingRatio).dp),
+                .padding(horizontal = 31.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -50,22 +45,8 @@ fun StatusBar(
                     .padding(end = 5.dp),
                 text = "2:28",
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = (height * (1 - paddingRatio) * dpTpSp).sp,
+                fontSize = fontSize,
             )
-            if (includeNotifs) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_twitter),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(end = 5.dp, top = 1.dp, bottom = 1.dp),
-                )
-                Icon(
-                    painter = painterResource(R.drawable.ic_snapchat),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(end = 5.dp, top = 1.dp, bottom = 1.dp),
-                )
-            }
             Spacer(modifier = Modifier.weight(1f))
             Icon(
                 imageVector = Icons.Default.SignalWifi4Bar,
@@ -88,7 +69,7 @@ fun StatusBar(
                 modifier = Modifier.wrapContentHeight(align = Alignment.CenterVertically, unbounded = true),
                 text = "82%",
                 color = MaterialTheme.colorScheme.onBackground,
-                fontSize = (height * (1 - paddingRatio) * dpTpSp).sp,
+                fontSize = fontSize,
             )
         }
     }

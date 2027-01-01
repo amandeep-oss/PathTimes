@@ -16,8 +16,7 @@ internal fun OkHttpClient.Builder.addChuckerIfDebug(context: Context): OkHttpCli
                             context = context,
                             showNotification = true,
                         ),
-                    )
-                    .redactHeaders("Authorization", "Cookie")
+                    ).redactHeaders("Authorization", "Cookie")
                     .alwaysReadResponseBody(true)
                     .build(),
             )

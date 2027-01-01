@@ -192,34 +192,40 @@ private fun BoxScope.Icon(
         .align(Alignment.CenterStart)
         .let { modifier ->
             when (alertsResults) {
-                is Result.Loading -> CircularProgressIndicator(
-                    modifier = modifier.padding(5.dp),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    strokeWidth = ProgressIndicatorDefaults.CircularStrokeWidth / 2f,
-                )
+                is Result.Loading -> {
+                    CircularProgressIndicator(
+                        modifier = modifier.padding(5.dp),
+                        color = MaterialTheme.colorScheme.onBackground,
+                        strokeWidth = ProgressIndicatorDefaults.CircularStrokeWidth / 2f,
+                    )
+                }
 
-                is Result.Error -> Icon(
-                    imageVector = when (connectivityState) {
-                        ConnectionState.Available -> Icons.Filled.SyncProblem
-                        ConnectionState.Unavailable -> Icons.Filled.SignalWifiOff
-                    },
-                    modifier = modifier.padding(2.dp),
-                    contentDescription = stringResource(R.string.error_icon),
-                    tint = MaterialTheme.colorScheme.onBackground,
-                )
-
-                is Result.Valid -> if (alertsResults.data.isEmpty()) {
+                is Result.Error -> {
                     Icon(
-                        imageVector = Icons.Filled.Check,
-                        modifier = modifier,
-                        contentDescription = stringResource(R.string.no_alerts_icon),
+                        imageVector = when (connectivityState) {
+                            ConnectionState.Available -> Icons.Filled.SyncProblem
+                            ConnectionState.Unavailable -> Icons.Filled.SignalWifiOff
+                        },
+                        modifier = modifier.padding(2.dp),
+                        contentDescription = stringResource(R.string.error_icon),
                         tint = MaterialTheme.colorScheme.onBackground,
                     )
-                } else {
-                    ArrowIcon(
-                        modifier = modifier,
-                        degrees = arrowRotationDegree,
-                    )
+                }
+
+                is Result.Valid -> {
+                    if (alertsResults.data.isEmpty()) {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            modifier = modifier,
+                            contentDescription = stringResource(R.string.no_alerts_icon),
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    } else {
+                        ArrowIcon(
+                            modifier = modifier,
+                            degrees = arrowRotationDegree,
+                        )
+                    }
                 }
             }
         }

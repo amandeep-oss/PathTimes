@@ -2,8 +2,8 @@ package ca.amandeep.path.ui.main
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
-import ca.amandeep.path.data.AlertParser
 import ca.amandeep.path.data.AlertData
+import ca.amandeep.path.data.AlertParser
 import ca.amandeep.path.data.AlertsSummarizer
 import ca.amandeep.path.data.LocationUseCase
 import ca.amandeep.path.data.PathAlertsApiService
@@ -27,6 +27,7 @@ import ca.amandeep.path.util.isInNJ
 import ca.amandeep.path.util.mapToNotNullPairs
 import ca.amandeep.path.util.repeat
 import com.github.ajalt.timberkt.w
+import com.google.firebase.FirebaseApp
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -63,6 +64,7 @@ interface MainViewModel {
 class MainViewModelImpl(application: Application) :
     AndroidViewModel(application),
     MainViewModel {
+    private val crashlytics = FirebaseApp.getApps(application).firstOrNull()?.let { FirebaseCrashlytics.getInstance() }
     private val locationUseCase = LocationUseCase(application.applicationContext)
     private val pathRepository: PathRepository
     private val lastAlerts = MutableStateFlow<ImmutableList<AlertData>>(persistentListOf())
@@ -103,7 +105,7 @@ class MainViewModelImpl(application: Application) :
                 )
             }.onStart { emit(Result.Loading()) }
             .retryWhen { cause, attempt ->
-                FirebaseCrashlytics.getInstance().recordException(cause)
+                crashlytics?.recordException(cause)
                 emit(Result.Error())
                 delay(min(45, attempt * attempt).seconds + 1.seconds)
                 w(cause) { "Retrying ArrivalsResult chain after error: $cause (attempt $attempt)" }
@@ -115,15 +117,13 @@ class MainViewModelImpl(application: Application) :
                     lastUpdated = it.metadata.lastUpdated,
                     data = it,
                 )
-            }
-            .onEach { result ->
+            }.onEach { result ->
                 if (result is Result.Valid) {
                     lastAlerts.value = result.data.alerts.alerts
                 }
-            }
-            .onStart { emit(Result.Loading()) }
+            }.onStart { emit(Result.Loading()) }
             .retryWhen { cause, attempt ->
-                FirebaseCrashlytics.getInstance().recordException(cause)
+                crashlytics?.recordException(cause)
                 emit(Result.Error())
                 delay(min(45, attempt * attempt).seconds + 1.seconds)
                 w(cause) { "Retrying AlertsResult chain after error: $cause (attempt $attempt)" }
@@ -169,44 +169,68 @@ class MainViewModelImpl(application: Application) :
 
             val arrivalsUiModel =
                 when (arrivalsResult) {
-                    is Result.Valid -> when {
-                        arrivalsResult.lastUpdated < 0 -> Result.Loading()
+                    is Result.Valid -> {
+                        when {
+                            arrivalsResult.lastUpdated < 0 -> {
+                                Result.Loading()
+                            }
 
-                        closestArrivals.isEmpty() -> Result.Error()
+                            closestArrivals.isEmpty() -> {
+                                Result.Error()
+                            }
 
-                        else -> Result.Valid(
-                            lastUpdated = arrivalsResult.lastUpdated,
-                            data = closestArrivals,
-                        )
+                            else -> {
+                                Result.Valid(
+                                    lastUpdated = arrivalsResult.lastUpdated,
+                                    data = closestArrivals,
+                                )
+                            }
+                        }
                     }
 
-                    is Result.Error -> Result.Error()
+                    is Result.Error -> {
+                        Result.Error()
+                    }
 
-                    is Result.Loading -> Result.Loading()
+                    is Result.Loading -> {
+                        Result.Loading()
+                    }
                 }
             val alertsUiModel =
                 when (alertsResult) {
-                    is Result.Valid -> when {
-                        alertsResult.lastUpdated < 0 -> Result.Loading()
+                    is Result.Valid -> {
+                        when {
+                            alertsResult.lastUpdated < 0 -> {
+                                Result.Loading()
+                            }
 
-                        alertsResult.data.alerts.hasError -> Result.Error()
+                            alertsResult.data.alerts.hasError -> {
+                                Result.Error()
+                            }
 
-                        else -> Result.Valid(
-                            lastUpdated = alertsResult.lastUpdated,
-                            data = alertsResult.data.alerts,
-                        )
+                            else -> {
+                                Result.Valid(
+                                    lastUpdated = alertsResult.lastUpdated,
+                                    data = alertsResult.data.alerts,
+                                )
+                            }
+                        }
                     }
 
-                    is Result.Error -> Result.Error()
+                    is Result.Error -> {
+                        Result.Error()
+                    }
 
-                    is Result.Loading -> Result.Loading()
+                    is Result.Loading -> {
+                        Result.Loading()
+                    }
                 }
             MainUiModel(
                 arrivals = arrivalsUiModel,
                 alerts = alertsUiModel,
             )
         }.retryWhen { cause, attempt ->
-            FirebaseCrashlytics.getInstance().recordException(cause)
+            crashlytics?.recordException(cause)
             emit(
                 MainUiModel(
                     arrivals = Result.Error(),

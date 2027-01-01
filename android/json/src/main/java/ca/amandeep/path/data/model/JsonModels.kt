@@ -184,6 +184,7 @@ enum class StationName(val longName: String, val shortName: String, val state: S
 }
 
 private fun String.displayStr(): String = replace(' ', Typography.nbsp)
+
 private fun String.normalizeSpaces(): String = replace('\u00A0', ' ').trim()
 
 enum class State {
@@ -247,12 +248,7 @@ val Route.displayName
 
 @Immutable
 @JsonClass(generateAdapter = true)
-data class UpcomingTrain(
-    val lineColor: String,
-    val secondsToArrival: Int,
-    val target: StationName,
-    val lastUpdated: Date,
-) {
+data class UpcomingTrain(val lineColor: String, val secondsToArrival: Int, val target: StationName, val lastUpdated: Date) {
     constructor(
         route: Route,
         direction: Direction,
@@ -312,9 +308,11 @@ data class LlmResult(
     val affectedArea: AffectedArea?
         get() = if (affectedStations?.affectedStations != null || affectedLines?.affectedLines != null) {
             AffectedArea(
-                affectedStations = affectedStations?.affectedStations
+                affectedStations = affectedStations
+                    ?.affectedStations
                     ?.mapNotNull { StationName.fromStringOrNull(it) },
-                affectedRoutes = affectedLines?.affectedLines
+                affectedRoutes = affectedLines
+                    ?.affectedLines
                     ?.mapNotNull { Route.fromStringOrNull(it) },
             )
         } else {

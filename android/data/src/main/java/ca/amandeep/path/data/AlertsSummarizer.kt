@@ -69,17 +69,23 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
         val stations = affectedArea?.affectedStations
 
         val title = when {
-            !routes.isNullOrEmpty() -> AlertData.Grouped.Title.RouteTitle(
-                routes = routes.toImmutableList(),
-                text = "",
-            )
+            !routes.isNullOrEmpty() -> {
+                AlertData.Grouped.Title.RouteTitle(
+                    routes = routes.toImmutableList(),
+                    text = "",
+                )
+            }
 
-            !stations.isNullOrEmpty() -> AlertData.Grouped.Title.StationTitle(
-                stations = stations.toImmutableList(),
-                text = "",
-            )
+            !stations.isNullOrEmpty() -> {
+                AlertData.Grouped.Title.StationTitle(
+                    stations = stations.toImmutableList(),
+                    text = "",
+                )
+            }
 
-            else -> null
+            else -> {
+                null
+            }
         }
 
         return if (title != null) {
