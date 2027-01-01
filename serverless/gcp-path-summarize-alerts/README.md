@@ -130,3 +130,38 @@ Area extraction is included in the summary price, so the separate area fee
 is zero. The premium stadium lookup remains an additional step. DSPy and
 LiteLLM are development dependencies used by the older component benchmarks.
 The deployment script packages only the native runtime.
+
+The end-to-end benchmark uses 18 notices. Eight feed reflection,
+four select prompts and six are held out for comparison.
+
+Run from this directory with authorized Vertex application credentials,
+`PROJECT_ID` and `OPENAI_API_KEY` available to the process. Both searches
+make billable calls. The local evaluation worker uses Flask's in-process
+test client. Never expose it on the Android service.
+
+```sh
+run="build/gepa-$(date +%s)"
+uv run --locked python -m evaluation.run fast --budget 40 --output "$run"
+uv run --locked python -m evaluation.run slow --budget 40 --output "$run"
+uv run --locked python -m evaluation.report "$run"
+uv run --locked python -m evaluation.check "$run/results.json"
+```
+
+Reuse the same directory to resume an interrupted run. Start a fresh one
+for independent samples. The commands above set a 40-metric-call stopping budget,
+checked between iterations. Repeated prompt/case pairs reuse saved results
+within the same phase. The three final phases each make fresh calls in
+shuffled order. Use `results.json` for raw data and `report.html` for review.
+Neither command deploys a prompt.
+
+Astra proposes revisions. Sol scores unsupported claims, missing facts,
+readability and brevity without the model or pipeline name. We compare tags
+by exact set equality. Any factual flag scores zero. Otherwise the weights
+are 30% factual support, 20% essential fact coverage, 20% exact tags, 10%
+brevity, 5% readability, 10% cost and 5% latency. The last two scores decay
+as 1/(1 + measurement/target). Helium targets $0.002 and 1 s, Astra $0.01
+and 4 s. Selection prioritizes supported results, then strict passes, then
+weighted validation score. The check exits nonzero on any held-out factual
+flag, missing fact, incorrect tag set, increased average cost or increased
+median latency. Review failures before promotion. Never tune on the final
+evaluation cases and then claim a fresh holdout result.

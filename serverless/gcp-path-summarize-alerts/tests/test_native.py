@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from decimal import Decimal
 from unittest import TestCase
 from unittest.mock import patch, Mock
@@ -8,6 +9,7 @@ from google import genai
 from google.oauth2.credentials import Credentials
 from openai import OpenAI
 
+from evaluation.run import dataset, score
 from src.llm import providers, LlmSummarizer, LlmType
 from src.llm.summarizer import RULES
 
@@ -109,3 +111,41 @@ class NativeTests(TestCase):
             result = lm.summarize("NWK-WTC delayed")
         call.assert_called_once()
         self.assertEqual(result.summary_cost, Decimal("0.0028"))
+
+    def test_holdout_and_scoring(self):
+        cases = dataset()
+        self.assertEqual(
+            Counter(r["split"] for r in cases),
+            dict(train=8, dev=4, test=6),
+        )
+        row = next(r for r in cases if r["case"] == "service-resuming")
+        reply = dict(
+            seconds=1,
+            result=dict(
+                text="normal",
+                affected_lines=dict(affected_lines=["NWK_WTC"]),
+                summary_cost="0.001",
+            ),
+        )
+        grade = dict(accurate=False, missing=[], concise=True, readable=True)
+        self.assertEqual(score(row, reply, grade, "fast")["score"], 0)
+        grade.update(accurate=True, missing=[1])
+        self.assertFalse(score(row, reply, grade, "fast")["passed"])
+        grade.update(missing=[])
+        self.assertTrue(score(row, reply, grade, "fast")["passed"])
+        reply["result"]["affected_lines"] = None
+        self.assertFalse(score(row, reply, grade, "fast")["passed"])
+
+    def test_promotion_requires_correct_tags_even_when_baseline_also_failed(self):
+        from evaluation.check import regressions
+
+        row = dict(case="shuttle", accurate=True, exact=False, missing=[])
+        times = dict(mean_usd=0.002, median_s=1)
+        item = dict(
+            rows=[dict(row, phase=p) for p in ("previous", "gepa")],
+            summary=dict(previous=times, gepa=times),
+        )
+        data = dict(cases={"shuttle": {}}, models={"fast": item})
+        self.assertEqual(regressions(data), ["fast shuttle has incorrect area tags"])
+        item["rows"][1]["exact"] = True
+        self.assertEqual(regressions(data), [])

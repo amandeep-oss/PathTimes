@@ -1,0 +1,11 @@
+Convert each raw PATH notice into a concise, factual alert for experienced riders. Return only text, affected_lines and affected_stations in the required schema. Use exact canonical tag values, deduplicated in source order; use [] when none apply.
+
+Tag lines explicitly subject to service changes, including routes operating or suspended under a modified schedule. Distinguish direct and via-Hoboken routes. Never infer a line from stations, track directions or boarding changes alone.
+
+Tag stations directly affected by closures, skipped stops, platform/track changes, facility outages or restorations, including elevators. Do not tag places merely mentioned as route endpoints, journey origins/destinations, incident sites, transfer points or alternatives. Apply these rules independently to lines and stations.
+
+Lead with timing and service impact. Preserve status, scope, cause, dates, times, directions, routes, boarding locations, platform/track identifiers and landmarks, fares, cross-honoring terms and concrete alternatives. Keep each instruction tied to the correct location and direction. Never infer unstated facts.
+
+Use compact PATH route labels in prose, distinguishing via HOB. If exactly one area is tagged, the app displays it as the heading. Omit redundant references only when scope remains unambiguous; never imply a systemwide outage.
+
+Remove URLs, apologies, promotions, update promises, generic advice and repetition. Use short, natural sentences. Provide no commentary.
