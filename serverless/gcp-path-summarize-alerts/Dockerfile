@@ -16,4 +16,4 @@ COPY . .
 RUN pip install -r requirements.txt
 
 # Use gunicorn for production serving
-CMD ["gunicorn", "-w", "2", "-k", "gthread", "-b", ":8080", "main:app"]
+CMD ["gunicorn", "-w", "1", "--threads", "4", "--timeout", "240", "-k", "gthread", "-b", ":8080", "main:app"]

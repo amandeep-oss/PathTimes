@@ -1,3 +1,7 @@
+import hashlib
+import time
+import os
+from google.api_core.exceptions import AlreadyExists
 import json
 import logging
 from typing import Final
@@ -38,13 +42,27 @@ def enqueue_pro_task(
     parent: Final[str] = client.queue_path(
         project=project_id, location=region, queue=queue_id
     )
+    caller = os.getenv("TASK_CALLER_EMAIL")
+    if not caller or not worker_url.startswith("https://"):
+        logger.error("Missing authenticated worker configuration")
+        return
+    # Collapse concurrent refreshes for the same alert. A new five-minute
+    # window permits another attempt if the previous job exhausted its retries.
+    task_id = hashlib.sha256(
+        f"{cache_key}:{int(time.time()) // 300}".encode()
+    ).hexdigest()
     task = tasks_v2.Task(
+        name=f"{parent}/tasks/{task_id}",
         http_request=tasks_v2.HttpRequest(
             http_method=tasks_v2.HttpMethod.POST,
             url=worker_url,
+            oidc_token=tasks_v2.OidcToken(
+                service_account_email=caller,
+                audience=worker_url.removesuffix("/pro-worker"),
+            ),
             headers={"Content-Type": "application/json"},
             body=json.dumps({"text": text, "cache_key": cache_key}).encode("utf-8"),
-        )
+        ),
     )
     try:
         response = client.create_task(  # pyright: ignore[reportUnknownMemberType]
@@ -59,6 +77,8 @@ def enqueue_pro_task(
                 "worker_url": worker_url,
             },
         )
+    except AlreadyExists:
+        logger.info("pro_task_already_queued")
     except Exception as exc:
         # Best-effort enqueue; failure should not break the request path.
         logger.exception(

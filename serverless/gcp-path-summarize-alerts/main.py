@@ -1,10 +1,25 @@
-from flask import Flask, Request, request
+import os
+
+from flask import Flask, abort, request
 
 from src.http_handler import summarize_http
 from src.cache_view import view_cache_http
 from src.pro_worker import summarize_pro_worker
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 16384
+
+
+@app.before_request
+def restrict_routes():
+    # The Android-facing service must never expose worker or cache administration.
+    role = os.getenv("SERVICE_ROLE", "api")
+    allowed = {
+        "api": {"health", "summarize_route"},
+        "worker": {"health", "pro_worker_route", "cache_route"},
+    }
+    if request.endpoint not in allowed.get(role, set()):
+        abort(404)
 
 
 @app.route("/summarize", methods=["GET", "POST"])
@@ -25,16 +40,3 @@ def cache_route():
 @app.route("/")
 def health():
     return {"status": "ok"}
-
-
-# Compatibility: keep callable symbols for Cloud Functions (not used in Cloud Run)
-def summarize(req: Request):
-    return summarize_http(req)
-
-
-def summarize_pro_worker_entrypoint(req: Request):
-    return summarize_pro_worker(req)
-
-
-def view_cache(req: Request):
-    return view_cache_http(req)

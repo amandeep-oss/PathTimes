@@ -50,3 +50,6 @@ terraform.tfstate.backup
 terraform.tfstate.d/
 crash.log
 crash.*.log
+
+*.tfplan
+/staging-imports.tf

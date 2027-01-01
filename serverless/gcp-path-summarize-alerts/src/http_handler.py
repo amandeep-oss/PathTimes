@@ -1,4 +1,5 @@
 import json
+import re
 from collections.abc import Mapping
 from datetime import datetime, timezone
 import logging
@@ -123,7 +124,7 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
 
         logger.info("cache_miss_expensive %s", {"cache_key": cache_key})
 
-        worker_url = PRO_WORKER_URL or _worker_url_from_request(request)
+        worker_url = PRO_WORKER_URL
         enqueue_pro_task(
             text=text,
             cache_key=cache_key,
@@ -213,9 +214,9 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
             upgrading_to_expensive=True,
         ).model_dump(mode="json")
         return _json_response(response_body, 200, max_age=remaining)
-    except Exception as exc:  # pylint: disable=broad-except
+    except Exception:  # pylint: disable=broad-except
         logging.getLogger("http").exception("Unhandled error")
-        return _json_response({"error": str(exc)}, 500)
+        return _json_response({"error": "Summary unavailable"}, 500)
 
 
 def _parse_request(request: Request) -> SummarizeRequest | None:
@@ -239,18 +240,8 @@ def _parse_request(request: Request) -> SummarizeRequest | None:
         maybe_prefix = request.args.get("cache_key_prefix")
         if isinstance(maybe_prefix, str) and maybe_prefix:
             cache_key_prefix = maybe_prefix
-    if not text:
+    if not text or not text.strip() or len(text) > 3000:
+        return None
+    if cache_key_prefix and not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", cache_key_prefix):
         return None
     return SummarizeRequest(text=text, cache_key_prefix=cache_key_prefix)
-
-
-def _worker_url_from_request(request: Request) -> str:
-    """Builds a worker URL from the current request host."""
-    scheme = "https"
-    host = request.host or ""
-    if host:
-        return f"{scheme}://{host}/pro-worker"
-    host_url = request.host_url or ""
-    if not host_url:
-        return "/pro-worker"
-    return f"{scheme}://{host_url.split('://', 1)[-1].rstrip('/')}/pro-worker"

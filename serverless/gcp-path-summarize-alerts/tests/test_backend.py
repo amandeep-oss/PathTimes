@@ -36,6 +36,37 @@ def summary():
 
 
 class BackendTests(TestCase):
+    @patch.dict(os.environ, TASK_CALLER_EMAIL="caller@example.com")
+    @patch("src.tasks.tasks_v2.CloudTasksClient")
+    @patch("src.tasks.time.time", return_value=600)
+    def test_authenticated_task_and_duplicate(self, clock, factory):
+        from google.api_core.exceptions import AlreadyExists
+        from src.tasks import enqueue_pro_task
+
+        client = factory.return_value
+        client.queue_path.return_value = "projects/test/locations/us-central1/queues/q"
+        client.create_task.side_effect = [Mock(), AlreadyExists("duplicate"), Mock()]
+        args = dict(
+            text="NWK-WTC delay",
+            cache_key="b:version:example",
+            project_id="test",
+            region="us-central1",
+            queue_id="q",
+            worker_url="https://worker.run.app/pro-worker",
+        )
+        enqueue_pro_task(**args)
+        enqueue_pro_task(**args)
+        clock.return_value += 300
+        enqueue_pro_task(**args)
+        first, duplicate, retry = [
+            c.kwargs["request"]["task"] for c in client.create_task.call_args_list
+        ]
+        self.assertEqual(first.name, duplicate.name)
+        self.assertNotEqual(first.name, retry.name)
+        token = first.http_request.oidc_token
+        self.assertEqual(token.audience, "https://worker.run.app")
+        self.assertEqual(token.service_account_email, "caller@example.com")
+
     def test_cache_version(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -88,6 +119,11 @@ class BackendTests(TestCase):
             key = enqueue.call_args.kwargs["cache_key"]
             self.assertTrue(key.startswith("b:"))
             self.assertEqual(key, cache.store_cheap.call_args.args[0])
+            self.assertEqual(client.post("/pro-worker").status_code, 404)
+            self.assertEqual(client.get("/cache").status_code, 404)
+            self.assertEqual(client.post("/cache").status_code, 404)
+            self.enterContext(patch.dict(os.environ, SERVICE_ROLE="worker"))
+            self.assertEqual(client.get("/summarize").status_code, 404)
             task = {"text": "hello", "cache_key": key}
             self.assertEqual(client.post("/pro-worker", json=task).json["status"], "ok")
             self.assertEqual(key, worker.store_expensive.call_args.args[0])
@@ -212,6 +248,7 @@ class BackendTests(TestCase):
             slow.summarize("Event at Red Bull Arena")
             lookup.assert_called_once()
 
+    @patch.dict(os.environ, SERVICE_ROLE="worker")
     def test_viewer(self):
         result = summary()
         result.stadium_cost = Decimal("0.01")

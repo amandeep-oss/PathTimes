@@ -1,94 +1,73 @@
-# GCP Summarize Function (Vertex + Firestore + Terraform)
+# PATH alert summaries on Cloud Run
 
-Serverless HTTP Cloud Function that summarizes text with Gemini and caches results in Firestore. Includes Terraform for staging/prod deployments, TTL-based caching, and an async “pro” worker triggered via Cloud Tasks.
+Android calls the staging API when the developer option for AI summaries is enabled.
+The API returns cached GPT-5.2 results first. On a miss it queues a background
+upgrade and returns a cached or newly generated Gemini 2.5 Flash summary.
+The fast cache lasts five minutes and the upgraded cache lasts one day.
+Gemini calls use the global Vertex endpoint. Cloud Run and Cloud Tasks run in
+`us-central1` in project `underthehudson`.
 
-## Prereqs
-- gcloud CLI authenticated (`gcloud auth login`).
-- Application Default Credentials for Terraform: `gcloud auth application-default login` **or** pass an access token (below).
-- Terraform 1.6+ (uses the globally installed `terraform` binary).
-- Firestore Native database exists in the project.
-- Secret Manager secret with your OpenAI key (default name `openai-api-key`):
-  ```
-  gcloud secrets create openai-api-key --replication=automatic
-  echo -n "$OPENAI_API_KEY" | gcloud secrets versions add openai-api-key --data-file=-
-  ```
-  Override the secret name via `-var="openai_api_key_secret=your-secret-name"` if you prefer a different name.
+## Manage staging
 
-## Python deps (local dev/testing)
-```
-uv sync   # installs into .venv from pyproject.toml (uses .python-version for 3.11)
-source .venv/bin/activate
-uv run pyright          # type check
-uv run basedpyright     # stricter type check
-uv run ruff check       # lint
-uv run ruff format      # format (safe because it formats in place)
-```
+Use Terraform 1.7 or later, authenticated gcloud, Git, uv and jq. Run the
+following commands from this directory. The wrappers select the local
+`staging` workspace for `underthehudson` in `us-central1`.
 
-## Deploy (single-build Cloud Run)
-```
-# Build once, deploy single Cloud Run service (summarize, pro-worker, cache)
-scripts/terraform_apply.sh   # full apply
-# Set NO_EXPORT_REQS=1 if deps didn't change.
-```
-Endpoints:
-- Summarize: `<run_service_uri>/summarize`
-- Pro worker (Cloud Tasks target): `<run_service_uri>/pro-worker`
-- Cache viewer: `<run_service_uri>/cache`
-Outputs include:
-- `function_url` (summarize HTTP endpoint)
-- `cache_function_url` (cache viewer)
-- `run_service_uri` (Cloud Run service)
-- `source_bucket`
-- `pro_queue` (Cloud Tasks queue for pro worker)
+- `scripts/terraform_apply.sh plan` checks the running configuration. This is
+  also the default when the script receives no arguments.
+- `scripts/terraform_apply.sh apply` shows and applies infrastructure changes
+  after confirmation. It uses the existing image pinned in `staging.tfvars`.
+- `scripts/deploy_staging.sh` runs offline checks, builds the runtime Python
+  sources with Cloud Build and uses Terraform to deploy the same image to
+  the private worker and the public API. Review the plan before approving.
+  Keep the resulting image tag change in `staging.tfvars` with the release.
+  Regenerate dependencies when needed with
+  `uv export --no-dev --frozen --format requirements-txt --no-hashes --output-file requirements.txt`.
 
-## Browser test
-```
-https://us-central1-underthehudson.cloudfunctions.net/summarize-staging?text=Your%20text%20here
-```
-Returns JSON with fields: `input`, `summary`, `cached`, `model`, `ttl_seconds`, `upgrading_to_expensive` (when applicable).
+State lives in `terraform.tfstate.d/staging/terraform.tfstate` and is excluded
+from Git and builds. Use one working copy for updates. For recovery, restore
+the local staging state or run `scripts/terraform_apply.sh import` in a clean
+workspace with the deployed tag and settings. This reads the existing resources
+and refuses to apply a plan that would change infrastructure. Never reuse
+the old single-service state for this configuration.
 
-Response also includes `result`, which follows the Pydantic model:
-```
-AlertSummaryContainer(
-  text: str,
-  affected_stations: AffectedStations | None,  # {affected_stations: [PathStation]}
-  affected_lines: AffectedLines | None,        # {affected_lines: [PathLine]}
-  summary_cost: Decimal | None,
-  affected_area_cost: Decimal | None,
-)
-```
+Terraform manages the services, three identities, role grants, queue and
+required API enablement. The existing Firestore database, Artifact Registry
+repository, Secret Manager secret and legacy source bucket remain external.
+The old source archive and local build provisioner are no longer used.
 
-## Prod deployment
-Use a separate workspace/state and environment label:
-```
-# Export requirements.txt first (same as staging) before applying.
-terraform workspace new prod || terraform workspace select prod
-GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) terraform apply \
-  -auto-approve \
-  -var="project_id=underthehudson" \
-  -var="region=us-central1" \
-  -var="environment=prod"
+## Staging services
+
+- `summarize-all-staging` exposes health and GET/POST `/summarize` publicly.
+  The Android client uses `https://summarize-all-staging-wthdafgtpq-uc.a.run.app/`
+  with query parameters `text` and `cache_key_prefix=b`. Live requests can incur
+  model charges. Never send secrets or personal information.
+- `summarize-worker-staging` requires Cloud Run invocation rights for all routes.
+  It receives POST `/pro-worker` and hosts the GET/POST `/cache` viewer.
+  Only this service mounts Secret Manager's `openai-api-key` version 1.
+  Set `openai_secret_version` in `staging.tfvars` when rotating.
+- Both use the default Firestore database and the existing `gcf-artifacts`
+  repository. The API and worker identities (`path-staging-api` and
+  `path-staging-worker`) have datastore.user and aiplatform.user.
+  The API can enqueue on `staging-summarize-pro` and act as `path-staging-caller`
+  for Cloud Tasks OIDC. The caller can invoke the worker. The queue allows
+  two concurrent dispatches, one per second, with three attempts per task.
+  Repeated requests share a task name within each five-minute window.
+
+## Inspect staging
+
+Use an authenticated operator account to proxy the private cache viewer,
+then open http://localhost:8080/cache in a local browser. POST deletes entries.
+
+```sh
+gcloud run services proxy summarize-worker-staging --project underthehudson --region us-central1
 ```
 
-## API tips
-- `cache_key_prefix` query/body param busts cache (e.g., `?text=...&cache_key_prefix=demo123`).
-- Cheap call returns immediately and enqueues pro upgrade; re-call with the same prefix to see cached responses.
-
-## Logs and tracing
-- Cloud Run service name is suffixed by workspace (e.g., `summarize-staging`). View recent LLM call logs:
-  ```
-  gcloud logging read 'resource.type="cloud_run_revision" resource.labels.service_name="summarize-staging" textPayload:"llm_call"' --limit=20 --format="value(textPayload)"
-  ```
-- Filter all request events:
-  ```
-  gcloud logging read 'resource.type="cloud_run_revision" resource.labels.service_name="summarize-staging" textPayload:"request_complete"' --limit=20 --format="value(textPayload)"
-  ```
-
-## Notes
-- APIs enabled automatically: Cloud Functions, Run, Artifact Registry, Cloud Build, Vertex AI, Firestore, Cloud Tasks.
-- Buckets are environment-scoped and auto-destroyed with state (`force_destroy=true`).
-- Function names are suffixed with `environment` (e.g., `summarize-staging`, `summarize-pro-worker-staging`).
-- If you prefer ADC instead of an access token, run `gcloud auth application-default login` once locally.
+The public health endpoint should return HTTP 200. A request to `/summarize`
+without text returns 400. A valid request returns a structured `result` with
+`text`, `affected_lines`, `affected_stations` and cost estimates. The top-level
+`llm_type` is `fast` or `slow`. Check Cloud Run logs for `llm_call`,
+`pro_task_enqueued` and `cache_store_expensive` to trace an upgrade.
 
 ## Stadium alerts and cache versions
 

@@ -6,3 +6,8 @@ env/
 .venv/
 venv/
 *.pyc
+.terraform/
+terraform.tfstate*
+*.tfplan
+.env
+.env.*

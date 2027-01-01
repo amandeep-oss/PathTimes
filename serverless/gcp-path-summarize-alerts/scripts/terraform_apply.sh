@@ -1,41 +1,51 @@
 #!/usr/bin/env bash
+# Work only with the local staging workspace. Never apply a plan to legacy state.
 set -euo pipefail
-
-# Wrapper around terraform apply for the single image / single service deployment.
-# Usage:
-#   scripts/terraform_apply.sh   # full apply
-# Env vars:
-#   PROJECT_ID (default: underthehudson)
-#   REGION (default: us-central1)
-#   ENVIRONMENT (default: staging)
-#   PARALLELISM (default: 20)
-#   NO_EXPORT_REQS=1 to skip uv export when deps unchanged
-
-PROJECT_ID=${PROJECT_ID:-underthehudson}
-REGION=${REGION:-us-central1}
-ENVIRONMENT=${ENVIRONMENT:-staging}
-PARALLELISM=${PARALLELISM:-20}
-
-if [[ -z "${NO_EXPORT_REQS:-}" ]]; then
-  echo "Exporting requirements.txt (uv export)..."
-  uv export --no-dev --frozen --format requirements-txt --no-hashes --output-file requirements.txt
-else
-  echo "Skipping uv export (NO_EXPORT_REQS=1)"
+cd "$(dirname "$0")/.."
+action=${1:-plan}
+case "$action" in
+  plan|apply|import) ;;
+  *) echo "Usage: $0 [plan|apply|import]" >&2; exit 2 ;;
+esac
+if [[ ${ENVIRONMENT:-staging} != staging || ${PROJECT_ID:-underthehudson} != underthehudson || ${REGION:-us-central1} != us-central1 ]]; then
+  echo "This wrapper is for underthehudson staging in us-central1 only." >&2
+  exit 2
 fi
 
-echo "Initializing terraform (if needed)..."
-terraform init >/dev/null
+unset TF_WORKSPACE
+terraform init -input=false -lockfile=readonly
+terraform workspace select -or-create staging
+if [[ -z ${GOOGLE_OAUTH_ACCESS_TOKEN:-} ]]; then
+  GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
+  export GOOGLE_OAUTH_ACCESS_TOKEN
+fi
+args=(-var-file=staging.tfvars)
+if [[ $action == import ]]; then
+  # An import must never deploy, edit access policies or delete resources.
+  plan=$(mktemp)
+  ln -s scripts/staging-imports.tf staging-imports.tf
+  trap 'unlink staging-imports.tf; rm "$plan"' EXIT
+  terraform plan -input=false "${args[@]}" -out="$plan"
+  terraform show -json "$plan" | jq -e '
+    (.resource_changes | length > 0) and
+    all(.resource_changes[]; .change.actions == ["no-op"])' >/dev/null || {
+    echo "Import refused because the plan would modify infrastructure." >&2
+    exit 1
+  }
+  terraform apply -input=false "$plan"
+  exit
+fi
 
-echo "Running terraform apply ${TARGET_ARGS[*]:-<full>} ..."
-CLOUDSDK_CORE_HTTP_TIMEOUT=1200 \
-CLOUDSDK_HTTP_TIMEOUT=1200 \
-GOOGLE_HTTP_TIMEOUT=1200 \
-GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) \
-terraform apply \
-  -auto-approve \
-  -parallelism="${PARALLELISM}" \
-  -var="project_id=${PROJECT_ID}" \
-  -var="region=${REGION}" \
-  -var="environment=${ENVIRONMENT}"
-
-echo "Done."
+if ! terraform state show module.api.google_cloud_run_v2_service.this >/dev/null; then
+  echo "Missing staging state. Restore it or run scripts/terraform_apply.sh import first." >&2
+  exit 1
+fi
+if [[ -n ${STAGING_IMAGE_TAG:-} ]]; then
+  [[ $STAGING_IMAGE_TAG =~ ^staging-[0-9]+$ ]] || exit 2
+  args+=("-var=image_tag=$STAGING_IMAGE_TAG")
+fi
+if [[ $action == plan ]]; then
+  terraform plan -input=false "${args[@]}"
+else
+  terraform apply "${args[@]}"
+fi

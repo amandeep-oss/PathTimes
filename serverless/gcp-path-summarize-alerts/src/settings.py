@@ -21,7 +21,7 @@ def get_project_id() -> str:
 
 
 PROJECT_ID = get_project_id()
-LOCATION = os.getenv("VERTEX_LOCATION") or os.getenv("LOCATION") or "us-central1"
+LOCATION = os.getenv("LOCATION") or "us-central1"
 ENVIRONMENT = os.getenv("ENVIRONMENT") or "staging"
 
 CHEAP_TTL_SECONDS = 300  # 5 minutes
