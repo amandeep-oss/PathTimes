@@ -28,10 +28,16 @@ jobs:
         GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
       run: |
         if [[ -n "$GOOGLE_SERVICES_JSON" ]]; then
+          config="$RUNNER_TEMP/google-services.json"
           if [[ "$GOOGLE_SERVICES_JSON" =~ ^[[:space:]]*\{ ]]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON" > "$config"
           else
-            printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '[:space:]' | base64 --decode > android/app/google-services.json
+            printf '%s' "$GOOGLE_SERVICES_JSON" | base64 --decode --ignore-garbage > "$config" || true
+          fi
+          if jq -e '.project_info and .client' "$config" >/dev/null 2>&1; then
+            mv "$config" android/app/google-services.json
+          else
+            echo "::warning::Invalid GOOGLE_SERVICES_JSON. Building without optional Firebase integration."
           fi
         fi
     - name: Build and test
