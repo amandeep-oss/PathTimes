@@ -22,6 +22,7 @@ if str(ROOT) not in sys.path:
 OUTPUT_ROOT = ROOT / "build" / "gepa_runs"
 
 import dspy
+from pydantic import BaseModel, TypeAdapter
 
 from src.models import AffectedLines, AffectedStations, PathLine, PathStation
 from src.llm.responses.gepa.affected_areas_gepa import (
@@ -442,6 +443,41 @@ def _generate_runs_index(base_dir: Path) -> None:
     _ = (base_dir / "index.html").write_text(index_html)
 
 
+class RidePathCase(BaseModel):
+    alert: str
+    affected_lines: list[PathLine]
+    affected_stations: list[PathStation]
+
+
+def ridepath_examples(target: str) -> list[dspy.Example]:
+    """Load held-out PATH notices only for the final comparison."""
+    config = TARGET_CONFIGS[target]
+    seen = {
+        cast(str, ex.alert)
+        for ex in config.trainset_builder() + config.valset_builder()
+    }
+    cases = TypeAdapter(list[RidePathCase])
+    examples: list[dspy.Example] = []
+    for path in sorted((ROOT / "tests/fixtures").glob("ridepath_2026*.json")):
+        for row in cases.validate_json(path.read_bytes()):
+            alert = row.alert
+            if alert in seen:
+                continue
+            seen.add(alert)
+            if ("elevator" in alert.lower()) != (target == "elevator_area"):
+                continue
+            examples.append(
+                dspy.Example(
+                    alert=alert,
+                    affected_lines=AffectedLines(affected_lines=row.affected_lines),
+                    affected_stations=AffectedStations(
+                        affected_stations=row.affected_stations
+                    ),
+                ).with_inputs("alert")
+            )
+    return examples
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Run GEPA optimization for affected areas prompts."
@@ -473,6 +509,11 @@ def main() -> None:
         type=int,
         default=8,
         help="Number of threads for GEPA/evaluation (default: 8).",
+    )
+    _ = parser.add_argument(
+        "--include-ridepath-2026",
+        action="store_true",
+        help="Include real 2026 PATH alerts in the final evaluation only.",
     )
     args = parser.parse_args()
 
@@ -514,7 +555,11 @@ def main() -> None:
         num_threads=threads,
     )
 
-    combined_devset = [*trainset, *valset]
+    held_out = (
+        ridepath_examples(target) if cast(bool, args.include_ridepath_2026) else []
+    )
+    dataset_lookup.update({cast(str, ex.alert): "ridepath" for ex in held_out})
+    combined_devset = [*trainset, *valset, *held_out]
     evaluator = dspy.Evaluate(
         metric=target_config.metric_fn,
         devset=combined_devset,

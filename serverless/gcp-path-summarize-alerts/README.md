@@ -92,3 +92,32 @@ and HTTP freshness ends by midnight Eastern. Existing device caches refresh
 independently.
 
 Run the offline tests with `uv run --locked python -m unittest discover -s tests`.
+
+## 2026 RidePATH evaluation cases
+
+Keep one representative per rider impact or extraction problem. The `case`
+field names the distinction each notice tests. Replace a representative
+when a clearer one appears. Changes to dates, station names, platform
+numbers or wording alone do not warrant another case.
+
+Use `--include-ridepath-2026` with `scripts/run_gepa.py` for the `area` or
+`elevator_area` target. This adds cases only to the final comparison. It
+skips exact matches in that target's existing training and validation data.
+GEPA uses live model calls. The offline unit tests validate the fixtures
+and the selection logic without calling a model.
+
+- `tests/fixtures/ridepath_2026.json` contains selected Dec 31 notices returned by
+  the Android app's RidePATH `AppContent/fetch?contentKey=PathAlert` request
+  on Jan 1, 2027 UTC. Identical posts share a list of Eastern publication times.
+- `tests/fixtures/ridepath_2026_cache.json` contains January and February
+  inputs from the staging Firestore summary caches under the Android
+  `b:` prefix. These are app-processed texts. `cached_on` is the earliest
+  observed cache date in New York time, not the original posting date.
+  The cache does not independently verify the origin of each input.
+
+Expected lines and stations are manually assigned evaluation labels.
+An elevator case lists only stations with an elevator status change.
+For example, a notice directing riders to working elevators during an
+escalator outage has no affected elevator station. In general notices,
+a named stop added or skipped is affected, while route endpoints alone
+and suggested alternatives do not count.

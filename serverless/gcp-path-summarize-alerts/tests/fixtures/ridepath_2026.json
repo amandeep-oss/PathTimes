@@ -1,0 +1,49 @@
+[
+  {
+    "case": "overnight-holiday-frequency",
+    "posted_at": [
+      "2026-12-31T23:30:00-05:00",
+      "2026-12-31T18:00:00-05:00"
+    ],
+    "alert": "New Year's Eve & New Year's Day Service:\n\nMore frequent trains will run on the JSQ–33 (via HOB) and NWK–WTC lines from 10pm New Year's Eve to 4am New Year's Day.\n\nOn New Year's Day, trains will run on a Saturday daytime schedule.\n\nDetails: https://ow.ly/RMok510kbC3",
+    "affected_lines": [
+      "JSQ_33_HOB",
+      "NWK_WTC"
+    ],
+    "affected_stations": []
+  },
+  {
+    "case": "extended-station-hours",
+    "posted_at": [
+      "2026-12-31T22:00:00-05:00"
+    ],
+    "alert": "9 St Station and 23 St Station, usually closed overnight, are open 24/7. Overnight station closures resume 11:59 pm, Mon, 01-04-2027.\n\nReal-Time Train Departures on RidePATH app.",
+    "affected_lines": [],
+    "affected_stations": [
+      "9th Street",
+      "23rd Street"
+    ]
+  },
+  {
+    "case": "service-resuming",
+    "posted_at": [
+      "2026-12-31T20:01:00-05:00"
+    ],
+    "alert": "08:01 PM: NWK-WTC resuming normal service. The earlier network communication problem has been resolved at NWK. We apologize for the inconvenience this may have caused.\n\nAlternate Travel: https://www.panynj.gov/path_alt",
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": []
+  },
+  {
+    "case": "delays-despite-train-removal",
+    "posted_at": [
+      "2026-12-31T19:40:00-05:00"
+    ],
+    "alert": "07:40 PM: NWK-WTC delays continue. Network communication issue train removed from service at NWK. We apologize for the inconvenience.\nAlternate Travel: https://www.panynj.gov/path_alt",
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": []
+  }
+]

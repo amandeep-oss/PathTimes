@@ -65,27 +65,14 @@ def _remove_single_area_example(
 
 
 def build_default_preprocess_trainset() -> list[dspy.Example]:
-    """Trainset for preprocess prompt optimization."""
     return [
         _preprocess_example(
             "Tips: 15 min delay JSQ-33. Riders should allow extra travel time. Update will follow.",
             "15 min delay JSQ-33.",
         ),
         _preprocess_example(
-            "Service alert: 10 min delay due to track inspection. Tips: use alternate routes. We'll provide an update later.",
-            "Service alert: 10 min delay due to track inspection. Use alternate routes.",
-        ),
-        _preprocess_example(
-            "PATH alert: residual delays up to 20 minutes. Tips: add extra travel time. Update to follow.",
-            "PATH alert: residual delays up to 20 minutes.",
-        ),
-        _preprocess_example(
             "Weather-related delays across the system. Tips: consider earlier trains and expect extra time. We'll issue an update.",
             "Weather-related delays across the system. Consider earlier trains.",
-        ),
-        _preprocess_example(
-            "Minor delays while we single-track near Newark. Tips for riders: leave earlier than usual. Further updates later today.",
-            "Minor delays while we single-track near Newark.",
         ),
         _preprocess_example(
             "Track maintenance causing 5-10 minute delays. Tips: check next-arrival boards. Update will be issued later.",
@@ -97,58 +84,40 @@ def build_default_preprocess_trainset() -> list[dspy.Example]:
 def build_default_preprocess_valset() -> list[dspy.Example]:
     return [
         _preprocess_example(
-            "Tips: trains may be 10 minutes late after police activity. Update later this afternoon.",
-            "Trains may be 10 minutes late after police activity.",
-        ),
-        _preprocess_example(
-            "Signal issue causing 8 minute delay. Tips: use alternate elevators. We'll share an update soon.",
-            "Signal issue causing 8 minute delay. Use alternate elevators.",
-        ),
-        _preprocess_example(
-            "Tips: minor hold at Hoboken. Expect brief delays. Update will follow.",
-            "Minor hold at Hoboken. Brief delays.",
+            "Signal issue causing 8 minute delay. We apologize for the inconvenience. Alternate Travel: https://www.panynj.gov/path_alt",
+            "Signal issue causing 8 minute delay.",
         ),
     ]
 
 
 def build_default_remove_single_area_trainset() -> list[dspy.Example]:
-    """Trainset for remove-single-area prompt optimization."""
     return [
         _remove_single_area_example(
-            "Service change: WTC trains delayed; JSQ running on time. Tips: allow extra travel time.",
-            "WTC",
-            "JSQ running on time.",
-        ),
-        _remove_single_area_example(
-            "Hoboken outage resolved. Update later today.",
+            "Hoboken outage resolved.",
             "Hoboken",
             "Outage resolved.",
         ),
         _remove_single_area_example(
-            "WTC elevator out; 33 St elevator fine.",
-            "WTC",
-            "33 St elevator fine.",
+            "NWK-WTC delays due to a signal issue at NWK.",
+            "NWK_WTC",
+            "Delays due to a signal issue at NWK.",
         ),
         _remove_single_area_example(
-            "No mention of target here.",
-            "Newark",
-            "No mention of target here.",
-        ),
-        _remove_single_area_example(
-            "Service at Newport and Hoboken suspended; Newport expected back soon.",
-            "Newport",
-            "Service at Hoboken suspended; expected back soon.",
-        ),
-        _remove_single_area_example(
-            "Exchange Place service is normal. PATH alerts remain at WTC.",
-            "WTC",
-            "Exchange Place service is normal.",
+            "Use Newport for elevator access.",
+            "Grove Street",
+            "Use Newport for elevator access.",
         ),
     ]
 
 
 def build_default_remove_single_area_valset() -> list[dspy.Example]:
-    return []
+    return [
+        _remove_single_area_example(
+            "WTC elevator out; 33 St elevator fine.",
+            "World Trade Center",
+            "Elevator out; 33 St elevator fine.",
+        ),
+    ]
 
 
 def _text_metric_factory(field_name: str):

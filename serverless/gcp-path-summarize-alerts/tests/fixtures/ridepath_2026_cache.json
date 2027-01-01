@@ -1,0 +1,135 @@
+[
+  {
+    "case": "escalator-outage-working-elevators",
+    "cached_on": "2026-01-10",
+    "alert": "Escalators at Exchange Place are out of service until further notice. Passengers requiring wheelchair assistance must use elevators located in middle corridor between tracks 1&2 going to the street level. Use Passenger Assistance Phone or call 800-234-PATH for help.",
+    "affected_lines": [],
+    "affected_stations": []
+  },
+  {
+    "case": "discontinued-directional-stop",
+    "cached_on": "2026-01-17",
+    "alert": "Westbound JSQ-33 via HOB trains are no longer making stops at Exchange Place after leaving Newport station.",
+    "affected_lines": [
+      "JSQ_33_HOB"
+    ],
+    "affected_stations": [
+      "Exchange Place"
+    ]
+  },
+  {
+    "case": "station-closures-with-alternatives",
+    "cached_on": "2026-01-19",
+    "alert": "Christopher St Station and 23 St Station closed until 5:00 AM for maintenance-related activity. Use 9 St, 14 St, 33 St, or World Trade Center stations to enter/exit.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Christopher Street",
+      "23rd Street"
+    ]
+  },
+  {
+    "case": "suspended-line-with-transfer",
+    "cached_on": "2026-01-19",
+    "alert": "On Mon 1/19, PATH runs on a modified wknd schedule. JSQ-33 St via Hoboken & NWK-WTC lines running. HOB-WTC line not running. Riders traveling btwn HOB or Newport and WTC will change trains at Grove St to continue trip. App: http://www.panynj.gov/RidePATH.",
+    "affected_lines": [
+      "JSQ_33_HOB",
+      "NWK_WTC",
+      "HOB_WTC"
+    ],
+    "affected_stations": []
+  },
+  {
+    "case": "paid-light-rail-alternative",
+    "cached_on": "2026-01-22",
+    "alert": "At EXPL, ALL elevators are currently out of service until further notice. Take HBLR to NWP or HOB (add'l fare req’d) to connect with PATH.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Exchange Place"
+    ]
+  },
+  {
+    "case": "possible-systemwide-suspension",
+    "cached_on": "2026-01-25",
+    "alert": "Service as of 09:52 AM: All lines on or close to schedule. Worsening conditions may impact service we can safely provide. Suspensions possible. Postpone non-essential trips. Consider alternate routes. Alerts available on RidePATH App.",
+    "affected_lines": [],
+    "affected_stations": []
+  },
+  {
+    "case": "modified-headways-and-transfer",
+    "cached_on": "2026-01-26",
+    "alert": "PATH service changes: Mon 1/26: PATH plans to run a modified Saturday schedule system-wide; 20 min NWK-WTC svc, 10 min JSQ-33 via HOB svc & supplemental HOB-33 provided. Customers traveling between Hoboken/Newport and Exchange Pl / WTC, change at Grove St.",
+    "affected_lines": [
+      "JSQ_33_HOB",
+      "NWK_WTC",
+      "HOB_33"
+    ],
+    "affected_stations": []
+  },
+  {
+    "case": "directional-elevator-restored",
+    "cached_on": "2026-01-27",
+    "alert": "Harrison NY-Bound Elevator is back in service after an earlier outage.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Harrison"
+    ]
+  },
+  {
+    "case": "named-elevator-ramp-alternative",
+    "cached_on": "2026-01-29",
+    "alert": "At JSQ, the Kiss&Ride elevator from street to concourse is out of service. Please use the ramp.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Journal Square"
+    ]
+  },
+  {
+    "case": "restroom-closure",
+    "cached_on": "2026-01-30",
+    "alert": "All restrooms at WTC temporarily out of service. Add'l WTC restrooms within Oculus [https://www.explorewtc.com/en/local/plan-your-visit/campus-updates.html]. We appreciate your understanding as we work to resolve this issue.",
+    "affected_lines": [],
+    "affected_stations": [
+      "World Trade Center"
+    ]
+  },
+  {
+    "case": "track-change-with-entrance-directions",
+    "cached_on": "2026-01-31",
+    "alert": "All service at 14 St operates from the New Jersey bound track until 5am. The entrances to the New Jersey bound track are on the west side of 6 Av.",
+    "affected_lines": [],
+    "affected_stations": [
+      "14th Street"
+    ]
+  },
+  {
+    "case": "accessibility-cross-honoring",
+    "cached_on": "2026-02-02",
+    "alert": "Due to electrical issues, both street-level elevators at Exchange Place are out of service until approx. 2/16/26. NJT HBLR is cross-honoring PATH customers with accessibility needs at Exchange Place, Newport and Hoboken.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Exchange Place"
+    ]
+  },
+  {
+    "case": "replacement-trains-and-buses",
+    "cached_on": "2026-02-02",
+    "alert": "Federal railroad administration-mandated software testing for the new interlocking system between Harrison and Journal Square stations will require partial path service suspensions over five weekends this February through April. A special shuttle train will operate between Newark and Harrison stations and free wheelchair-accessible shuttle buses will operate between Newark, Harrison, Journal Square, and Grove Street Stations to replace train service.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Newark Penn Station",
+      "Harrison",
+      "Journal Square",
+      "Grove Street"
+    ]
+  },
+  {
+    "case": "construction-platform-reassignment",
+    "cached_on": "2026-02-02",
+    "alert": "Service to/from Newark runs from Platform B (next to Track 1) and Platform C (next to Track 2), and service to/from Harrison runs from WTC-bound track to accommodate construction. We'll issue an update when trains resume service from their normal tracks.",
+    "affected_lines": [],
+    "affected_stations": [
+      "Newark Penn Station",
+      "Harrison"
+    ]
+  }
+]

@@ -55,7 +55,6 @@ def _example(
 
 
 def build_default_affected_areas_trainset() -> list[dspy.Example]:
-    """Lightweight default trainset to get started with GEPA."""
     return [
         _example(
             "Trains from Newark and Harrison stations are once again departing from their normal tracks after an earlier service adjustment.",
@@ -70,21 +69,9 @@ def build_default_affected_areas_trainset() -> list[dspy.Example]:
             affected_lines=[PathLine.HOB_WTC, PathLine.HOB_33],
         ),
         _example(
-            "8/24 Sunday Daytime Service: NWK-WTC runs every 20 mins (9:08 AM-10:50 PM). JSQ-33 via HOB every 20 mins (9:20 AM-11:40 PM) plus extra HOB-33 every 10 mins. JSQ-bound 33-JSQ trains stop at Exch Pl through Jan 2026. Schedules: https://ow.ly/O8U450Uvg5f.",
-            affected_lines=[PathLine.JSQ_33_HOB, PathLine.NWK_WTC, PathLine.HOB_33],
-        ),
-        _example(
             "From 2:30-8:30am Sun 8/24 & 12:01-4:30am Mon 8/25, overnight svc btwn JSQ & 33 will not stop at Hoboken. Passengers traveling to/from HOB will transfer at Newport for a shuttle train traveling btwn NWPT & HOB. Change is needed to allow for track repairs.",
             affected_stations=[PathStation.HOB],
             affected_lines=[PathLine.JSQ_33_HOB],
-        ),
-        _example(
-            "Overnight trains may leave up to 10 minutes late for construction, maintenance, police inspections, or other operational issues. We’re sorry for the inconvenience.",
-            affected_lines=[PathLine.JSQ_33_HOB, PathLine.NWK_WTC],
-        ),
-        _example(
-            "Service to/from Newark operates from H Platform and service to/from Harrison operates from NWK Bound Platform to accommodate construction at Harrison Station. We will issue an update when trains resume service from their normal platforms.",
-            affected_stations=[PathStation.NWK, PathStation.HAR],
         ),
         _example(
             "Hoboken Station - Platform 1 Closure: From 11:59pm Friday 8/22/25 until 5:00am Mon 8/25/25: Platform 1 is closed for repairs. All service at Hoboken will operate from platforms 2 and 3. Please verify train destination before boarding.",
@@ -93,30 +80,20 @@ def build_default_affected_areas_trainset() -> list[dspy.Example]:
         _example(
             "Hoboken Station Closed until 5am 9/2/25. JSQ-33 and NWK-WTC running 24/7 during this time. (Fri 8/29 7am-9pm Special WTC-33 service running.) http://www.panynj.gov/HobokenClosure.",
             affected_stations=[PathStation.HOB],
-            affected_lines=[PathLine.JSQ_33_HOB, PathLine.JSQ_33],
-        ),
-        _example(
-            "All service at 14 St operates from NJ-bound track until 5am. The entrances to the NJ-bound track are on the west side of 6 Av.",
-            affected_stations=[PathStation.S14],
-        ),
-        _example(
-            "9th St and 23rd St which usually closed nightly will remain open from Wednesday 11:59pm 11-26-25 and closures will resume 11:59pm Monday 12-01-25.",
-            affected_stations=[PathStation.S09, PathStation.S23],
+            affected_lines=[PathLine.JSQ_33, PathLine.NWK_WTC],
         ),
     ]
 
 
 def build_default_affected_areas_valset() -> list[dspy.Example]:
-    """Validation set distinct from the trainset to check generalization."""
-
     return [
         _example(
-            "Trains at Newport are once again departing from their normal tracks after an earlier service adjustment.",
-            affected_stations=[PathStation.NWK],
+            "Overnight trains may leave up to 10 minutes late for construction, maintenance, police inspections, or other operational issues. We’re sorry for the inconvenience.",
         ),
         _example(
             "11/29-11/30 Weekend Service: JSQ-33 via HOB and NWK-WTC running both ways. NWK-WTC every 20. JSQ-33 via HOB every 20, stops at Ex Pl toward JSQ thru January 2026. Additional HOB-33 every 10 min. Schedules: https://ow.ly/9ffE50Xy5r8.",
-            affected_stations=[PathStation.NWK],
+            affected_stations=[PathStation.EXP],
+            affected_lines=[PathLine.JSQ_33_HOB, PathLine.NWK_WTC, PathLine.HOB_33],
         ),
     ]
 
