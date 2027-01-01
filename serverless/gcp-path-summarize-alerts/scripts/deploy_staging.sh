@@ -10,7 +10,11 @@ uv run --locked python -m unittest discover -s tests
 ctx=$(mktemp -d)
 trap 'rm -r "$ctx"' EXIT
 cp Dockerfile main.py pyproject.toml requirements.txt "$ctx/"
-git ls-files -z src | tar -cf - --null -T - | tar -xf - -C "$ctx"
+# Only runtime sources. DSPy baselines and GEPA stay in the evaluation environment.
+mkdir -p "$ctx/src/llm/prompts"
+cp src/*.py "$ctx/src/"
+cp src/llm/{__init__,providers,stadium,summarizer,types}.py "$ctx/src/llm/"
+cp src/llm/prompts/{fast,slow}.txt "$ctx/src/llm/prompts/"
 tag="staging-$(date +%s)"
 img="$region-docker.pkg.dev/underthehudson/gcf-artifacts/summarize-all:$tag"
 gcloud builds submit "$ctx" --region="$region" --timeout=1200s --tag="$img"

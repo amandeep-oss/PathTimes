@@ -66,7 +66,7 @@ gcloud run services proxy summarize-worker-staging --project underthehudson --re
 The public health endpoint should return HTTP 200. A request to `/summarize`
 without text returns 400. A valid request returns a structured `result` with
 `text`, `affected_lines`, `affected_stations` and cost estimates. The top-level
-`llm_type` is `fast` or `slow`. Check Cloud Run logs for `llm_call`,
+`llm_type` is `fast` or `slow`. Check Cloud Run logs for `summarize_complete`,
 `pro_task_enqueued` and `cache_store_expensive` to trace an upgrade.
 
 ## Stadium alerts and cache versions
@@ -121,3 +121,12 @@ For example, a notice directing riders to working elevators during an
 escalator outage has no affected elevator station. In general notices,
 a named stop added or skipped is affected, while route endpoints alone
 and suggested alternatives do not count.
+
+## One-call pipeline and offline GEPA
+
+The native worker makes one schema-constrained request per tier using the
+original input and the model-specific instruction in `src/llm/prompts/`.
+Area extraction is included in the summary price, so the separate area fee
+is zero. The premium stadium lookup remains an additional step. DSPy and
+LiteLLM are development dependencies used by the older component benchmarks.
+The deployment script packages only the native runtime.

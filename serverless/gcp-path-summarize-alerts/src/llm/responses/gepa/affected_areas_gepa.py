@@ -9,7 +9,7 @@ from typing_extensions import override
 
 from src.models import AffectedLines, AffectedStations, PathLine, PathStation
 
-from ..affected_areas_response import AffectedAreasSignature
+from ..signatures import AffectedAreasSignature
 
 
 class AffectedAreasProgram(dspy.Module):

@@ -6,8 +6,8 @@ import dspy
 from dspy.teleprompt.gepa import GEPA
 from typing_extensions import override
 
-from src.llm.responses.preprocess_response import PreprocessSignature
-from src.llm.responses.remove_single_area_response import RemoveSingleAreaSignature
+from ..signatures import PreprocessSignature
+from ..signatures import RemoveSingleAreaSignature
 
 
 class PreprocessProgram(dspy.Module):

@@ -9,7 +9,7 @@ from typing_extensions import override
 
 from src.models import AffectedStations, PathStation
 
-from ..elevator_affected_areas_response import ElevatorAffectedAreasSignature
+from ..signatures import ElevatorAffectedAreasSignature
 
 
 class ElevatorAffectedAreasProgram(dspy.Module):

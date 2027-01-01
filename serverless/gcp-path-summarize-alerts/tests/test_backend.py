@@ -67,20 +67,6 @@ class BackendTests(TestCase):
         self.assertEqual(token.audience, "https://worker.run.app")
         self.assertEqual(token.service_account_email, "caller@example.com")
 
-    def test_token_accounting(self):
-        from dspy import track_usage
-        from src.llm.dspy_utils import FAST_MODEL_NAME, usage_from_tracker
-
-        with track_usage() as tracker:
-            tracker.add_usage(
-                FAST_MODEL_NAME, {"prompt_tokens": 40, "completion_tokens": 10}
-            )
-            tracker.add_usage(
-                FAST_MODEL_NAME, {"prompt_tokens": 12, "completion_tokens": 2}
-            )
-        usage, _ = usage_from_tracker(tracker, LlmType.FAST, FAST_MODEL_NAME)
-        self.assertEqual((usage.prompt_tokens, usage.output_tokens), (52, 12))
-
     def test_cache_version(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -245,16 +231,7 @@ class BackendTests(TestCase):
 
     def test_background_only(self):
         with (
-            patch.object(
-                LlmSummarizer,
-                "_extract_areas",
-                return_value=Mock(lines=None, stations=None, cost=lambda: Decimal(0)),
-            ),
-            patch.object(
-                LlmSummarizer,
-                "_generate_summary",
-                return_value=Mock(text="Summary", total_cost=lambda: Decimal(0)),
-            ),
+            patch("src.llm.summarizer.infer", return_value=(summary(), Mock())),
             patch("src.llm.summarizer.enrich_stadium") as lookup,
         ):
             LlmSummarizer(LlmType.FAST).summarize(NOTICE)

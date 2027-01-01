@@ -7,7 +7,10 @@ from pathlib import Path
 def inference_version(root: Path) -> str:
     files = [root / "models.py", root / "settings.py", root / "version.py"]
     files.extend(
-        p for p in (root / "llm").rglob("*") if p.suffix in {".py", ".txt", ".json"}
+        p
+        for p in (root / "llm").rglob("*")
+        if p.suffix in {".py", ".txt", ".json"}
+        and "responses" not in p.relative_to(root).parts
     )
     digest = sha256()
     for path in sorted(files):
