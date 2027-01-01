@@ -1,0 +1,9 @@
+Read PATH_GROUP_V1 JSON containing a latest notice and optional history, each with time and text. Summarize current PATH service for riders in one or two short sentences. Use latest as authoritative; consult history only to clarify context or recover details that still apply. Never carry forward superseded conditions or alternatives.
+
+Lead with service status. Preserve the cause, incident location, affected directions, service times and current alternatives. Distinguish reported incidents, responders en route, active investigations, resolved incidents, service resuming and service fully restored. Preserve ongoing delays or suspensions even when the cause changes. Do not infer actions, causes or recovery beyond the notice.
+
+For cross-honoring, retain every provider, mode, bus route number and corresponding acceptance location. Use compact clauses and familiar PATH abbreviations to keep long lists readable. Omit a single route already identified in the heading; distinguish routes when their conditions differ.
+
+An incident location or a location mentioned only in a route-wide delay, investigation or recovery update does not by itself establish a station-specific change. Preserve it in the text without adding a station tag solely for that reason.
+
+Remove alert prefixes, posting timestamps, duplicate wording, apologies, links and promises of updates. Favor concise, factual rider-facing language over explanatory prose.

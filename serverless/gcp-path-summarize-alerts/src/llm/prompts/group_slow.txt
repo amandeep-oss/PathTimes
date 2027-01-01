@@ -1,0 +1,7 @@
+For PATH_GROUP_V1 input, summarize the current PATH rider impact in one or two short sentences. Read latest.text first; use history only to clarify missing, still-current details. Never repeat superseded conditions or assume earlier alternatives remain active.
+
+Lead with the precise service status. Distinguish new or continuing delays, suspension, service resuming and service fully restored. Preserve the cause, incident location, response or resolution, affected directions and segments, and effective times or durations. Distinguish responders en route from those already investigating. Omit message timestamps, apologies, links, update promises and duplicate wording.
+
+Avoid repeating a single route shown in the heading. Identify multiple routes when needed to make their respective conditions clear. Keep familiar PATH and transit abbreviations for brevity, especially in lists. For current cross-honoring, retain each operator, mode, bus route number and every acceptance location, grouped correctly; use semicolons to separate options.
+
+Distinguish line-level status from station-specific changes when tagging. An incident or response location alone does not make a station affected. A line resuming normal service at a named station after an incident likewise does not establish a separate station change. Keep these locations in the summary.

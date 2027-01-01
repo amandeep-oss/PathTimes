@@ -16,6 +16,7 @@ from .cache import (
     versioned_key,
     client_ttl,
 )
+from .llm.group import Group, PREFIX
 from .llm import LlmSummarizer, LlmType
 from .settings import (
     CHEAP_TTL_SECONDS,
@@ -222,13 +223,21 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
 def _parse_request(request: Request) -> SummarizeRequest | None:
     text: str | None = None
     cache_key_prefix: str | None = None
+    group = None
     if request.is_json:
         payload_raw = request.get_json(silent=True)
         payload: dict[str, object] | None = cast(
             dict[str, object] | None,
             payload_raw if isinstance(payload_raw, dict) else None,
         )
-        if payload:
+        if payload and ("latest" in payload or "history" in payload):
+            try:
+                group = Group.model_validate(payload)
+            except ValueError:
+                return None
+            text = group.encode()
+            cache_key_prefix = request.args.get("cache_key_prefix")
+        elif payload:
             maybe_text = payload.get("text")
             if isinstance(maybe_text, str):
                 text = maybe_text
@@ -240,7 +249,11 @@ def _parse_request(request: Request) -> SummarizeRequest | None:
         maybe_prefix = request.args.get("cache_key_prefix")
         if isinstance(maybe_prefix, str) and maybe_prefix:
             cache_key_prefix = maybe_prefix
-    if not text or not text.strip() or len(text) > 3000:
+    if (
+        not text
+        or not text.strip()
+        or (group is None and (len(text) > 3000 or text.startswith(PREFIX)))
+    ):
         return None
     if cache_key_prefix and not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", cache_key_prefix):
         return None

@@ -16,6 +16,7 @@ os.environ["FIRESTORE_EMULATOR_HOST"] = "localhost:8999"
 from main import app
 from src import cache_view, http_handler, pro_worker
 from src.cache import FirestoreCache, client_ttl, versioned_key
+from src.llm.group import decode
 from src.llm import stadium, LlmSummarizer, LlmType
 from src.models import AlertSummaryContainer, PathStation
 from src.version import inference_version
@@ -136,6 +137,55 @@ class BackendTests(TestCase):
                 client.post("/pro-worker", json=task).json["status"], "obsolete"
             )
             slow.summarize.assert_called_once()
+
+    def test_group_transport(self):
+        latest = {"time": 20000000, "text": "NWK-WTC resuming normal service."}
+        old = {"time": 19900000, "text": "NWK-WTC delayed."}
+        client = app.test_client()
+        for bad in (
+            [latest],
+            [old, old],
+            [old] * 4,
+            [{"time": 0, "text": "old"}],
+            [dict(old, text="  ")],
+        ):
+            self.assertEqual(
+                client.post(
+                    "/summarize", json=dict(latest=latest, history=bad)
+                ).status_code,
+                400,
+            )
+        self.assertEqual(
+            client.get("/summarize?text=PATH_GROUP_V1:broken").status_code, 400
+        )
+        with (
+            patch.object(http_handler, "CACHE") as cache,
+            patch.object(http_handler, "enqueue_pro_task") as enqueue,
+            patch.object(http_handler, "_CHEAP_SUMMARIZER") as fast,
+            patch.object(pro_worker, "CACHE") as worker,
+            patch.object(pro_worker, "_PRO_SUMMARIZER") as slow,
+        ):
+            cache.cheap_ttl_seconds = 300
+            cache.get_expensive.return_value = cache.get_cheap.return_value = None
+            worker.get_expensive.return_value = None
+            fast.summarize.return_value = slow.summarize.return_value = summary()
+            keys = []
+            for history in ([], [old]):
+                body = dict(latest=latest, history=history)
+                response = client.post("/summarize?cache_key_prefix=b", json=body)
+                self.assertEqual(response.status_code, 200)
+                text = enqueue.call_args.kwargs["text"]
+                self.assertEqual(decode(text).model_dump(), body)
+                self.assertEqual(fast.summarize.call_args.args[0], text)
+                keys.append(enqueue.call_args.kwargs["cache_key"])
+            self.assertNotEqual(*keys)
+            self.assertTrue(keys[-1].startswith("b:"))
+            with patch.dict(os.environ, SERVICE_ROLE="worker"):
+                task = dict(text=text, cache_key=keys[-1])
+                self.assertEqual(
+                    client.post("/pro-worker", json=task).json["status"], "ok"
+                )
+                self.assertEqual(slow.summarize.call_args.args[0], text)
 
     def test_lookup_with_mock_http(self):
         event = dict(

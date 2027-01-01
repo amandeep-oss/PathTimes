@@ -4,6 +4,7 @@ from pathlib import Path
 from time import perf_counter
 
 from src.models import AffectedLines, AffectedStations, AlertSummaryContainer
+from .group import decode, INSTRUCTIONS
 from .areas import grounded_areas
 from .providers import FAST_PRICING, SLOW_PRICING, generate, Usage
 from .stadium import enrich_stadium, mentions_stadium
@@ -17,7 +18,13 @@ AREA_RULES = """Use only explicitly named PATH routes. A shuttle, station list o
 def infer(
     speed: LlmType, prompt: str, text: str
 ) -> tuple[AlertSummaryContainer, Usage]:
+    group = decode(text)
+    if group:
+        prompt = INSTRUCTIONS + "\n" + prompt
+        text = group.model_dump_json()
     notice, usage = generate(speed, RULES + "\n" + AREA_RULES + "\n" + prompt, text)
+    if group:
+        text = group.latest.text
     lines, stations = grounded_areas(
         text, notice.affected_lines, notice.affected_stations
     )
@@ -36,10 +43,10 @@ def infer(
 class LlmSummarizer:
     def __init__(self, speed: LlmType) -> None:
         self.speed: LlmType = speed
-        self.prompt: str = (
-            (Path(__file__).parent / "prompts" / f"{speed.value}.txt")
-            .read_text()
-            .strip()
+        prompts = Path(__file__).parent / "prompts"
+        self.prompt: str = (prompts / f"{speed.value}.txt").read_text().strip()
+        self.group_prompt: str = (
+            (prompts / f"group_{speed.value}.txt").read_text().strip()
         )
 
     def summarize(
@@ -49,7 +56,11 @@ class LlmSummarizer:
         logger: logging.Logger | logging.LoggerAdapter[logging.Logger] | None = None,
     ) -> AlertSummaryContainer:
         start = perf_counter()
-        result, usage = infer(self.speed, self.prompt, text)
+        group = decode(text)
+        prompt = self.group_prompt if group else self.prompt
+        result, usage = infer(self.speed, prompt, text)
+        if group:
+            text = group.latest.text
         if self.speed is LlmType.SLOW and mentions_stadium(text):
             enrich_stadium(result, text)
         if logger:

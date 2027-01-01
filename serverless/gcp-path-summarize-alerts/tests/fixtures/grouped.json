@@ -1,0 +1,564 @@
+[
+  {
+    "case": "track-resolved",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-12-04T14:00:26Z",
+        "text": "09:00 AM: HOB-WTC resuming normal service. Crews have resolved the earlier track condition between NWPT, HOB. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m766ctwtat27"
+      },
+      {
+        "time": "2025-12-04T13:52:52Z",
+        "text": "08:52 AM: HOB-WTC delays continue. Maintenance crew investigating a track condition between NWPT, HOB.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m76573el6l2j"
+      },
+      {
+        "time": "2025-12-04T13:22:15Z",
+        "text": "08:22 AM: HOB-WTC delayed. Crew reported a track condition between HOB, NWPT. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m7643dw4el2f"
+      }
+    ],
+    "affected_lines": [
+      "HOB_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Track condition resolved",
+      "Between Newport and Hoboken"
+    ]
+  },
+  {
+    "case": "package",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-12-03T13:40:11Z",
+        "text": "08:39 AM: NWK-WTC delays continue. PAPD en route to investigate unattended package at NWK.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m73mq63qe62m"
+      },
+      {
+        "time": "2025-12-03T13:10:00Z",
+        "text": "08:09 AM: NWK-WTC delayed. Crew reported an unattended package at NWK.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m73kin53lg2a"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delays continue",
+      "PAPD en route to investigate unattended package",
+      "At Newark"
+    ]
+  },
+  {
+    "case": "no-cause",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-11-25T06:13:10Z",
+        "text": "01:13 AM: JSQ-33 via HOB resuming normal service.  We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6gpcfvv7522"
+      },
+      {
+        "time": "2025-11-25T06:02:05Z",
+        "text": "01:01 AM: JSQ-33 via HOB delayed. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6gpcb2d7o2e"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33_HOB"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming via Hoboken"
+    ]
+  },
+  {
+    "case": "suspension",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-11-26T01:43:40Z",
+        "text": "08:38 PM: PATHAlert Update: JSQ-33, HOB-33 suspended. PAPD is investigating an incident at at 23 St. NJT rail is cross honoring PATH at NWK, SEC, HOB, NYPS. HBLR is cross honoring PATH at EXPL, NWPT, HOB. NJT Bus Route 126 is cross honoring at HOB, PABT.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6iragfygk2v"
+      },
+      {
+        "time": "2025-11-26T01:14:51Z",
+        "text": "08:08 PM: PATHAlert Update: JSQ-33, HOB-33 suspended. PAPD is investigating an incident at at 23 St. NJT rail is cross honoring PATH at NWK, SEC, HOB, NYPS. HBLR is cross honoring PATH at EXPL, NWPT, HOB. NJT Bus Route 126 is cross honoring at HOB, PABT.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6ioyvk3sr2g"
+      },
+      {
+        "time": "2025-11-26T00:38:56Z",
+        "text": "07:37 PM: PATHAlert Update: JSQ-33, HOB-33 suspended. PAPD is investigating an incident at at 23 St. NJT rail is cross honoring PATH at NWK, SEC, HOB, NYPS. HBLR is cross honoring PATH at EXPL, NWPT, HOB. NJT Bus Route 126 is cross honoring at HOB, PABT.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6imr7s55i2x"
+      },
+      {
+        "time": "2025-11-26T00:08:13Z",
+        "text": "07:06 PM: PATHAlert Update: JSQ-33, HOB-33 suspended. PAPD is investigating an incident at at 23 St. NJT rail is cross honoring PATH at NWK, SEC, HOB, NYPS. HBLR is cross honoring PATH at EXPL, NWPT, HOB. 1/2",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6ilnh4x7e2u"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33",
+      "HOB_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Suspended",
+      "Police investigating at 23 St",
+      "NJT rail honors at NWK, SEC, HOB, NYPS",
+      "HBLR honors at EXPL, NWPT, HOB",
+      "NJT bus 126 honors at HOB and PABT"
+    ]
+  },
+  {
+    "case": "medical",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-12-03T23:57:10Z",
+        "text": "06:57 PM: JSQ-33 resuming normal service at JSQ. Earlier incident involving sick passenger has been resolved. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m74ob2ix5f2y"
+      },
+      {
+        "time": "2025-12-03T23:31:38Z",
+        "text": "06:31 PM: JSQ-33 delays continue. PAPD assisting a sick passenger at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m74n5bzwng2j"
+      },
+      {
+        "time": "2025-12-03T23:01:20Z",
+        "text": "06:01 PM: JSQ-33 delayed. Crew reported a sick passenger at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m74lzjojze2f"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Sick passenger incident resolved",
+      "At JSQ"
+    ]
+  },
+  {
+    "case": "train-repair",
+    "split": "train",
+    "updates": [
+      {
+        "time": "2025-11-28T23:07:04Z",
+        "text": "06:06 PM: NWK-WTC, JSQ-33 delays continue. Crew working to resolve a train with a mechanical problem at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6pzowpqoa2f"
+      },
+      {
+        "time": "2025-11-28T22:36:30Z",
+        "text": "05:36 PM: NWK-WTC, JSQ-33 delayed. Crew reported mechanical problems on a train at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6pxhgbnf42w"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC",
+      "JSQ_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delays continue",
+      "Crew working on train mechanical issue",
+      "At Journal Square"
+    ]
+  },
+  {
+    "case": "signal",
+    "split": "dev",
+    "updates": [
+      {
+        "time": "2025-12-04T01:25:10Z",
+        "text": "08:25 PM: HOB-WTC resuming normal service. The earlier signal problem has been resolved.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m74tturgug2h"
+      },
+      {
+        "time": "2025-12-04T01:02:50Z",
+        "text": "08:02 PM: HOB-WTC delayed. Dispatch has reported signal problem between HOB, NWPT. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m74sq4i33r2j"
+      }
+    ],
+    "affected_lines": [
+      "HOB_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Signal problem resolved",
+      "Earlier location between Hoboken and Newport"
+    ]
+  },
+  {
+    "case": "maintenance",
+    "split": "dev",
+    "updates": [
+      {
+        "time": "2025-11-17T07:51:35Z",
+        "text": "02:51 AM: JSQ-33 via HOB resuming normal service. Track maintenance has concluded at JSQ. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5sr5qdr6u2u"
+      },
+      {
+        "time": "2025-11-17T06:39:15Z",
+        "text": "01:39 AM: JSQ-33 via HOB delays continue. Track maintenance continues at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5smoomthp2a"
+      },
+      {
+        "time": "2025-11-17T06:09:16Z",
+        "text": "01:09 AM: JSQ-33 via HOB delayed. Track maintenance continues at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5slkw4hnx2u"
+      },
+      {
+        "time": "2025-11-17T05:39:20Z",
+        "text": "12:39 AM: JSQ-33 via HOB delays continue. Track maintenance continues at JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5sjdjuj6w2g"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33_HOB"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming via Hoboken",
+      "Track maintenance ended at JSQ"
+    ]
+  },
+  {
+    "case": "repair-progress",
+    "split": "dev",
+    "updates": [
+      {
+        "time": "2025-11-15T18:10:04Z",
+        "text": "01:08 PM: NWK-WTC delays continue. Track condition under repair between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5osujbrgu2v"
+      },
+      {
+        "time": "2025-11-15T17:42:59Z",
+        "text": "12:38 PM: NWK-WTC delays continue. Maintenance crew investigating a track condition between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5orqqrbkc2u"
+      },
+      {
+        "time": "2025-11-15T17:08:55Z",
+        "text": "12:08 PM:  NWK-WTC delayed. Crew reported a track condition between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5opjf3dct2a"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delays continue",
+      "Track condition under repair",
+      "Between Harrison and JSQ"
+    ]
+  },
+  {
+    "case": "cross-honoring-end",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-25T16:01:39Z",
+        "text": "11:00 AM: JSQ-33, HOB-33 resuming normal service. Crews have resolved the earlier track condition at 33 St. NJT cross honoring PATH at HOB, NWK, NYPS will end at 11:00am. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6hqt5je232b"
+      },
+      {
+        "time": "2025-11-25T15:35:37Z",
+        "text": "10:34 AM: JSQ-33, HOB-33 delays continue. Crew working to resolve track condition at 33 St. NJT rail is cross honoring PATH at HOB, NWK, NYPS.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6holmmseo2n"
+      },
+      {
+        "time": "2025-11-25T15:07:54Z",
+        "text": "10:04 AM: JSQ-33, HOB-33 delays continue. Emergency track repair taking place at 33 St. NJT rail is cross honoring PATH at HOB, NWK, NYPS.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6hnhu5quo2n"
+      },
+      {
+        "time": "2025-11-25T14:35:03Z",
+        "text": "09:34 AM: JSQ-33, HOB-33 delays continue. Track condition under repair at 33 St. NJT rail is cross honoring PATH at HOB, NWK, NYPS.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6hlai3vzk2a"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33",
+      "HOB_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Track condition resolved at 33 St",
+      "NJT cross-honoring at HOB, NWK, NYPS",
+      "Ends at 11 AM"
+    ]
+  },
+  {
+    "case": "still-delayed",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-21T02:03:06Z",
+        "text": "09:02 PM: NWK-WTC delays continue. Crews have corrected the discovered track condition between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m647zlnjzs2b"
+      },
+      {
+        "time": "2025-11-21T01:32:50Z",
+        "text": "08:30 PM: NWK-WTC delays continue. Crew working to resolve track condition between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m645rw4fwm2g"
+      },
+      {
+        "time": "2025-11-21T01:01:06Z",
+        "text": "08:00 PM: NWK-WTC delays continue. Crew working to resolve track condition between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m644o5osxl2w"
+      },
+      {
+        "time": "2025-11-21T00:30:58Z",
+        "text": "07:30 PM: NWK-WTC delays continue. Emergency track repair taking place between HAR, JSQ. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m642gmoy372u"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delays continue despite repair",
+      "Track problem corrected",
+      "Between Harrison and JSQ"
+    ]
+  },
+  {
+    "case": "partial-recovery",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-21T17:02:16Z",
+        "text": "12:00 PM: PATHAlert Update: JSQ-33, HOB-33 resuming with delays. PAPD is investigating an incident at at 14 St. Cross honoring will end at 12:30pm. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m65scrf3lp2v"
+      },
+      {
+        "time": "2025-11-21T16:43:50Z",
+        "text": "11:40 AM: PATHAlert Update: JSQ-33, HOB-33 resuming with delays. PAPD is investigating an incident at at 14 St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m65r6yy63322"
+      },
+      {
+        "time": "2025-11-21T16:26:10Z",
+        "text": "11:26 AM: PATHAlert: JSQ-33, HOB-33 suspended. PAPD responding to a reported incident at 14 St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m65q3aiz6u2w"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33",
+      "HOB_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Service resuming with delays",
+      "PAPD still investigating at 14 St",
+      "Cross honoring ends 12:30 PM"
+    ]
+  },
+  {
+    "case": "location-from-history",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-20T14:26:46Z",
+        "text": "09:26 AM: HOB-WTC, HOB-33 resuming normal service. The earlier signal problem has been resolved. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m62yvq7idy2u"
+      },
+      {
+        "time": "2025-11-20T14:11:29Z",
+        "text": "09:10 AM: HOB-WTC, HOB-33 delays continue. Maintenance dispatched to investigate a signal problem at HOB.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m62xrxntqh2b"
+      },
+      {
+        "time": "2025-11-20T13:32:50Z",
+        "text": "08:32 AM: HOB-WTC, HOB-33 delayed. Dispatch has reported signal problem at HOB. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m62vkhh7rz2n"
+      }
+    ],
+    "affected_lines": [
+      "HOB_WTC",
+      "HOB_33"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Signal problem resolved",
+      "Earlier location at Hoboken"
+    ]
+  },
+  {
+    "case": "mechanical",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-29T23:53:15Z",
+        "text": "06:53 PM: NWK-WTC delays continue. Crew working to resolve a train with a mechanical problem between NWK, JSQ.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6smffgqei2x"
+      },
+      {
+        "time": "2025-11-29T23:23:30Z",
+        "text": "06:23 PM: NWK-WTC delayed. Crew reported mechanical problems on a train between NWK, JSQ.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6slbmu3ky2j"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delays continue",
+      "Crews working on train mechanical issue",
+      "Between Newark and JSQ"
+    ]
+  },
+  {
+    "case": "two-lines",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-12-02T01:32:02Z",
+        "text": "08:30 PM: JSQ-33, HOB-WTC resuming normal service at NWPT. Earlier incident involving sick passenger has been resolved. We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6xsw246py2r"
+      },
+      {
+        "time": "2025-12-02T01:13:30Z",
+        "text": "08:13 PM: JSQ-33, HOB-WTC delayed. Crew reported a sick passenger at NWPT. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6xrsbodbb2r"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33",
+      "HOB_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Sick passenger incident resolved at Newport"
+    ]
+  },
+  {
+    "case": "newark-police",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-24T03:27:55Z",
+        "text": "10:27 PM: PATHAlert Final Update: NWK-WTC resuming normal service. PAPD resolved the earlier investigation at NWK.   We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6dvvadhk526"
+      },
+      {
+        "time": "2025-11-24T02:59:45Z",
+        "text": "09:59 PM: PATHAlert: NWK-WTC delayed. PAPD responding to a reported incident at NWK.  We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6dtnpktdu26"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Police investigation resolved at Newark"
+    ]
+  },
+  {
+    "case": "harrison-police",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-24T05:05:10Z",
+        "text": "12:05 AM: PATHAlert Final Update: NWK-WTC resuming normal service. PAPD resolved the earlier investigation at HAR.  We apologize for the inconvenience this may have caused.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6e3i2nk6y2x"
+      },
+      {
+        "time": "2025-11-24T04:38:30Z",
+        "text": "11:38 PM: PATHAlert: NWK-WTC delayed. PAPD responding to a reported incident at HAR.  We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m6dzajqubs2w"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Police investigation resolved at Harrison"
+    ]
+  },
+  {
+    "case": "overnight",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2025-11-14T08:43:30Z",
+        "text": "03:43 AM: JSQ-33 via HOB delayed. Track condition under repair at CHRS St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5ld4ajagc2b"
+      },
+      {
+        "time": "2025-11-14T07:18:40Z",
+        "text": "02:18 AM: JSQ-33 via HOB delayed. Maintenance crew investigating a track condition at CHRS St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5l5jg27z326"
+      },
+      {
+        "time": "2025-11-14T06:40:45Z",
+        "text": "01:40 AM: JSQ-33 via HOB delayed. Maintenance crew investigating a track condition at CHRS St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5l4fnrhwp2w"
+      },
+      {
+        "time": "2025-11-14T06:04:50Z",
+        "text": "01:04 AM: JSQ-33 via HOB delayed. Crew reported a track condition at CHRS St. We apologize for the inconvenience.",
+        "url": "https://bsky.app/profile/pathalerts.unofficialbots.com/post/3m5l26bnbdq2x"
+      }
+    ],
+    "affected_lines": [
+      "JSQ_33_HOB"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Delayed via Hoboken",
+      "Track condition under repair at Christopher Street"
+    ]
+  },
+  {
+    "case": "newark-network",
+    "split": "test",
+    "updates": [
+      {
+        "time": "2026-12-31T20:01:00-05:00",
+        "text": "08:01 PM: NWK-WTC resuming normal service. The earlier network communication problem has been resolved at NWK. We apologize for the inconvenience this may have caused.\n\nAlternate Travel: https://www.panynj.gov/path_alt",
+        "url": "https://path-mppprod-app.azurewebsites.net/api/v1/AppContent/fetch?contentKey=PathAlert"
+      },
+      {
+        "time": "2026-12-31T19:40:00-05:00",
+        "text": "07:40 PM: NWK-WTC delays continue. Network communication issue train removed from service at NWK. We apologize for the inconvenience.\nAlternate Travel: https://www.panynj.gov/path_alt",
+        "url": "https://path-mppprod-app.azurewebsites.net/api/v1/AppContent/fetch?contentKey=PathAlert"
+      },
+      {
+        "time": "2026-12-31T19:08:00-05:00",
+        "text": "07:08 PM: NWK-WTC delays continue. Assessing train with network communication problem at NWK. We apologize for the inconvenience.\n\nAlternate Travel: https://www.panynj.gov/path_alt",
+        "url": "https://path-mppprod-app.azurewebsites.net/api/v1/AppContent/fetch?contentKey=PathAlert"
+      },
+      {
+        "time": "2026-12-31T18:38:00-05:00",
+        "text": "06:38 PM: NWK-WTC delayed. Train experiencing network communication problems at NWK.\n\nAlternate Travel: https://www.panynj.gov/path_alt",
+        "url": "https://path-mppprod-app.azurewebsites.net/api/v1/AppContent/fetch?contentKey=PathAlert"
+      }
+    ],
+    "affected_lines": [
+      "NWK_WTC"
+    ],
+    "affected_stations": [],
+    "facts": [
+      "Normal service resuming",
+      "Network communication issue resolved",
+      "At Newark"
+    ]
+  }
+]

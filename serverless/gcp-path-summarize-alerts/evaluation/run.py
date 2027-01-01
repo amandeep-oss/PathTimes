@@ -35,6 +35,24 @@ def dataset():
     return data
 
 
+def grouped_dataset():
+    from datetime import datetime
+    from src.llm.group import Group, Update
+
+    rows = json.loads((ROOT / "tests/fixtures/grouped.json").read_text())
+    for row in rows:
+        latest, *history = [
+            Update(
+                time=int(datetime.fromisoformat(x["time"]).timestamp() * 1000),
+                text=x["text"],
+            )
+            for x in row["updates"]
+        ]
+        row["alert"] = Group(latest=latest, history=history).encode()
+        row["ideal"] = ". ".join(row["facts"])
+    return rows
+
+
 def score(row, reply, grade, speed):
     result = reply["result"]
     tags = {
@@ -77,7 +95,9 @@ def score(row, reply, grade, speed):
 class Experiment:
     propose_new_texts = None
 
-    def __init__(self, folder, speed, url):
+    def __init__(self, folder, speed, url, grouped=False):
+        self.grouped = grouped
+        self.seed = (HERE / "group_seed.txt").read_text().strip() if grouped else SEED
         self.path = folder / speed
         self.path.mkdir(parents=True, exist_ok=True)
         self.speed = speed
@@ -151,7 +171,9 @@ class Experiment:
             summary=result["text"],
             heading=[result.get("affected_lines"), result.get("affected_stations")],
         )
-        verdict = self.call("judge", text=json.dumps(payload))
+        verdict = self.call(
+            "group_judge" if self.grouped else "judge", text=json.dumps(payload)
+        )
         output = dict(
             case=row["case"],
             phase=phase,
@@ -210,7 +232,7 @@ class Experiment:
 
     def optimize(self, rows, budget):
         result = gepa.optimize(
-            seed_candidate={"prompt": SEED},
+            seed_candidate={"prompt": self.seed},
             trainset=[r for r in rows if r["split"] == "train"],
             valset=[r for r in rows if r["split"] == "dev"],
             adapter=self,
@@ -250,9 +272,10 @@ class Experiment:
             if row["split"] in ("test", "regression")
             for phase, prompt in [
                 ("previous", previous_prompt(self.speed)),
-                ("seed", SEED),
+                ("seed", self.seed),
                 ("gepa", chosen),
             ]
+            if not self.grouped or phase != "previous"
         ]
         random.Random(42).shuffle(jobs)
         with ThreadPoolExecutor(3) as pool:
@@ -266,15 +289,18 @@ if __name__ == "__main__":
     parser.add_argument("--url")
     parser.add_argument("--budget", type=int, default=30)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--grouped", action="store_true")
     args = parser.parse_args()
-    rows = dataset()
-    exp = Experiment(args.output, args.speed, args.url)
+    rows = grouped_dataset() if args.grouped else dataset()
+    exp = Experiment(args.output, args.speed, args.url, args.grouped)
     # Only resume runs with the same task, scoring rules and evaluation data.
     manifest = exp.path / "manifest.json"
     sources = [
         HERE / name
         for name in ("run.py", "worker.py", "previous_native.py", "seed.txt")
     ]
+    if args.grouped:
+        sources.append(HERE / "group_seed.txt")
     sources += sorted((HERE / "previous").glob("*.txt"))
     sources += sorted((ROOT / "src/llm").glob("*.py"))
     sources += [ROOT / "src/models.py", ROOT / "uv.lock"]

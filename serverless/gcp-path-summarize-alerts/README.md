@@ -193,3 +193,58 @@ The replacement-service check only augments a multi-stop shuttle itinerary
 in a suspension or replacement notice. It removes inferred route tags when
 the notice gives no separate route evidence. Other extraction still depends
 on the model. Cache versions include both the rules and the parser.
+
+## Grouped alerts
+
+Android groups updates before requesting summaries. The feed supplies no incident ID.
+The app compares route sets, causes and incident locations. It closes a sequence at normal
+service recovery and splits on conflicts or ambiguity. The maximum gap between consecutive
+messages is 90 minutes, shortened to 45 for route follow-ups without a matching cause.
+Freeform messages use their first sentence. The rules favor separate cards when evidence
+is weak. They can still split a changing incident or merge two similar disruptions.
+
+For an incident, POST JSON to `/summarize?cache_key_prefix=b`. Both `latest` and
+`history` are required. Each update has a publication time in Unix milliseconds and
+the full text before title extraction. Send up to three older updates, newest first.
+The existing GET contract is unchanged. An example request body follows.
+
+```json
+{
+  "latest": {"time": 1798765260000, "text": "NWK-WTC resuming normal service. The earlier network communication problem has been resolved at NWK."},
+  "history": [{"time": 1798764000000, "text": "NWK-WTC delays continue. Network communication issue train removed from service at NWK."}]
+}
+```
+
+The validated payload is serialized with a reserved group prefix for both caches and
+Cloud Tasks. The inference fingerprint includes both group prompts. The latest notice
+controls replacement-stop extraction and stadium enrichment. The app keeps the current
+route heading, expands all originals (including the latest) and renders the original
+group during loading or on failure. A tier upgrade appears on refresh.
+
+### Group evaluation
+
+The shared Android and Python fixture `tests/fixtures/grouped.json` contains 55
+messages across 19 manually reconstructed sequences. Eighteen sequences come from
+the [unofficial PATHAlerts mirror](https://bsky.app/profile/pathalerts.unofficialbots.com)
+in November and December 2025. Each includes source links and mirror publication times,
+which can lag the agency timestamps. The mirror reply prefix and trailing dot filler
+were trimmed. The Newark network sequence comes directly from the rolling RidePATH
+feed on December 31, 2026 and overlaps earlier single-message evaluations.
+The grouped split keeps all messages of each incident together. Six sequences train,
+three select prompts and ten test. Labels reflect current rider impact. A location
+mentioned only as the site of a line disruption does not receive a station tag.
+
+Run with the same credentials as the single-alert comparison above.
+
+```sh
+run="build/groups-$(date +%s)"
+for tier in fast slow; do
+  uv run --locked python -m evaluation.run "$tier" --grouped --budget 36 --output "$run"
+done
+uv run --locked python -m evaluation.group_report "$run"
+```
+
+Open `grouped.html` in the output directory. The starter and selected phases share
+the fixed latest-update instructions. Both use fresh model calls. The prior app
+skipped these groups entirely. Review cost, latency and factual failures before
+copying selected prompts to `src/llm/prompts/group_{fast,slow}.txt`.
