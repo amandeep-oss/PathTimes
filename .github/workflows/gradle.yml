@@ -2,9 +2,9 @@ name: Build with Gradle
 
 on:
   push:
-    branches: [ "master", "develop" ]
+    branches: [ "master" ]
   pull_request:
-    branches: [ "master", "develop" ]
+    branches: [ "master" ]
   workflow_dispatch:
 
 permissions:
@@ -41,5 +41,5 @@ jobs:
           fi
         fi
     - name: Build and test
-      run: ./gradlew build
+      run: ./gradlew build --scan
       working-directory: ./android

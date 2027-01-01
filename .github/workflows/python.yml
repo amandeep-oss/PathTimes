@@ -2,9 +2,9 @@ name: Check GCP alert backend
 
 on:
   push:
-    branches: [ "master", "develop" ]
+    branches: [ "master" ]
   pull_request:
-    branches: [ "master", "develop" ]
+    branches: [ "master" ]
   workflow_dispatch:
 
 permissions:
