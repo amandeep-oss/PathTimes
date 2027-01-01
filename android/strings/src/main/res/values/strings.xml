@@ -50,6 +50,10 @@
     <string name="show_only_to_nynj">Show only to %1$s</string>
     <string name="show_to_nynj_too">Show to %1$s too</string>
     <string name="dismiss">Dismiss</string>
+    <plurals name="view_originals">
+        <item quantity="one">View original alert</item>
+        <item quantity="other">View %1$d original alerts</item>
+    </plurals>
     <string name="view_older">View older</string>
     <string name="view_older_route">View older %1$s alerts</string>
     <string name="hide_elevator_alerts">⦸ Hide elevator alerts »</string>

@@ -64,6 +64,7 @@ android {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
     }
+    sourceSets.test.resources.srcDir("../../serverless/gcp-path-summarize-alerts/tests/fixtures")
     testOptions {
         unitTests.includeAndroidResources = true
         if (providers.gradleProperty('marketingScreenshots').isPresent()) {
@@ -120,6 +121,7 @@ dependencies {
     debugImplementation AndroidX.compose.ui.tooling
 
     testImplementation(Testing.junit4)
+    testImplementation Square.moshi
     testImplementation "com.google.truth:truth:_"
     testImplementation "com.google.truth.extensions:truth-java8-extension:_"
 }

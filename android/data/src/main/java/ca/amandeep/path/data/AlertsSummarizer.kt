@@ -37,7 +37,16 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
     }
 
     private fun AlertData.maybeSummarizeAlertData(): Flow<AlertData> =
-        if (this is AlertData.Single && !text.isNullOrBlank()) {
+        if (this is AlertData.GroupedRaw) {
+            val group = summaryRequest()
+            if (group == null) {
+                flowOf(this)
+            } else {
+                summarizeAlertText(group.cacheKey(), group).map { response ->
+                    withSummary(response)
+                }
+            }
+        } else if (this is AlertData.Single && !text.isNullOrBlank()) {
             summarizeAlertText(text).map { summarizeApiResponse ->
                 val summarizedText = summarizeApiResponse.result.text.ifBlank { summarizeApiResponse.summary }
                 d { "summarized alert: $summarizedText" }
@@ -51,7 +60,7 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
             flowOf(this)
         }
 
-    private fun summarizeAlertText(text: String): Flow<SummarizeApiResponse> = flow {
+    private fun summarizeAlertText(text: String, group: GroupSummaryRequest? = null): Flow<SummarizeApiResponse> = flow {
         d { "starting summary... of $text" }
 
         // Check cache first
@@ -62,7 +71,7 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
         }
 
         // Refresh even after a cache hit to pick up background upgrades.
-        val result = summarizerApi.summarize(text, "b")
+        val result = if (group == null) summarizerApi.summarize(text, "b") else summarizerApi.summarizeGroup(group)
         alertCache.put(text, result)
         emit(result)
     }
@@ -108,4 +117,43 @@ class AlertsSummarizer(private val summarizerApi: PathAlertsSummarizerApiService
             newAlert
         }
     }
+}
+
+fun AlertData.GroupedRaw.withSummary(response: SummarizeApiResponse): AlertData {
+    val summary = response.result.text.ifBlank { response.summary }
+    if (summary.isBlank()) return this
+    val routeTitle = title as? AlertData.Grouped.Title.RouteTitle
+    val routes = response.result.affectedArea?.affectedRoutes
+    val stations = response.result.affectedArea?.affectedStations
+    // The current PATH header outranks any inferred or historical route.
+    val heading = when {
+        routeTitle != null -> {
+            routeTitle.copy(text = "")
+        }
+
+        !routes.isNullOrEmpty() -> {
+            AlertData.Grouped.Title.RouteTitle(
+                routes.toImmutableList(),
+                "",
+            )
+        }
+
+        !stations.isNullOrEmpty() -> {
+            AlertData.Grouped.Title.StationTitle(
+                stations.toImmutableList(),
+                "",
+            )
+        }
+
+        else -> {
+            null
+        }
+    }
+    return AlertData.GroupedWithLlm(
+        title = heading,
+        main = main.copy(text = summary),
+        history = originals,
+        modelName = response.llmType.orEmpty(),
+        original = this,
+    )
 }

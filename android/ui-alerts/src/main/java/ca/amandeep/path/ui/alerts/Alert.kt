@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -70,6 +71,10 @@ fun Alert(
     modifier: Modifier = Modifier,
     setShowElevatorAlerts: (suspend (Boolean) -> Unit)? = null,
 ) {
+    if (alert is AlertData.GroupedWithLlm && !userState.debugOptions.aiSummarizeAlerts) {
+        Alert(alert.original, alertTextStyle, timeTextStyle, userState, modifier, setShowElevatorAlerts)
+        return
+    }
     val titleTextStyle = alertTextStyle.copy(fontWeight = FontWeight.Medium)
 
     Column(modifier) {
@@ -186,16 +191,20 @@ fun Alert(
                         modifier = Modifier
                             .expandableClickable(onClick = { setExpanded(!expanded) })
                             .alpha(0.6f),
-                        text = when (alertTitle) {
-                            is AlertData.Grouped.Title.RouteTitle -> {
-                                stringResource(
-                                    R.string.view_older_route,
-                                    alertTitle.routes.joinToString { it.displayName },
-                                )
-                            }
+                        text = if (alert is AlertData.GroupedWithLlm) {
+                            pluralStringResource(R.plurals.view_originals, alert.history.size, alert.history.size)
+                        } else {
+                            when (alertTitle) {
+                                is AlertData.Grouped.Title.RouteTitle -> {
+                                    stringResource(
+                                        R.string.view_older_route,
+                                        alertTitle.routes.joinToString { it.displayName },
+                                    )
+                                }
 
-                            else -> {
-                                stringResource(R.string.view_older)
+                                else -> {
+                                    stringResource(R.string.view_older)
+                                }
                             }
                         },
                         color = MaterialTheme.colorScheme.primary,
@@ -277,9 +286,6 @@ private fun AlertData.asSingleAlert(
 
         is AlertData.GroupedWithLlm -> {
             main.let { alertMain ->
-                if (!userState.debugOptions.aiSummarizeAlerts) {
-                    return@let original.asSingleAlert(userState)
-                }
 
                 val modelStrSimple = modelName.lowercase().let {
                     when {

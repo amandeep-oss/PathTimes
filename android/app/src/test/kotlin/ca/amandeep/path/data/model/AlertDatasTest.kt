@@ -47,29 +47,33 @@ class AlertDatasTest {
     @Test
     fun groupRouteAlerts() {
         val alertDatas = listOf(
-            "6/5/2023 04:37 PM" to "04:37 PM: NWK-WTC delayed. Bird has been saved. An update will be issued in approx. 15 mins.",
-            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC delayed. Crew reported a bird. An update will be issued in approx. 10 mins.",
-            "6/5/2023 01:02 PM" to "01:02 PM: NWK-WTC delays continue. Crew reported a bird. An update will be issued in approx. 12 mins.",
-            "6/5/2023 10:08 PM" to "10:08 PM: NWK-WTC almost done. Trains almost moving. An update will be issued in approx. 11 mins.",
+            "6/5/2023 01:07 PM" to "01:07 PM: NWK-WTC delayed. Signal problem under repair. An update will be issued in approx. 15 mins.",
+            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC delayed. Crew reported signal issue. An update will be issued in approx. 10 mins.",
+            "6/5/2023 01:02 PM" to
+                "01:02 PM: NWK-WTC delays continue. Crew reported signal issue. An update will be issued in approx. 12 mins.",
+            "6/5/2023 01:08 PM" to
+                "01:08 PM: NWK-WTC delays continue. Trains almost moving after signal issue. An update will be issued in approx. 11 mins.",
         ).toAlertDatas().getGroupedAlerts()
-        assertThat(alertDatas).containsExactly(
+        val actual = alertDatas.single() as AlertData.GroupedRaw
+        assertThat(actual.originals.size).isEqualTo(actual.history.size + 1)
+        assertThat(actual.copy(originals = persistentListOf())).isEqualTo(
             AlertData.GroupedRaw(
-                title = AlertData.Grouped.Title.RouteTitle(persistentListOf(Route.NWK_WTC), "almost done"),
+                title = AlertData.Grouped.Title.RouteTitle(persistentListOf(Route.NWK_WTC), "delays continue"),
                 main = AlertData.Single(
-                    "Trains almost moving. Update in 11 mins.",
-                    date = Date(1686017280000L),
+                    "Trains almost moving after signal issue. Update in 11 mins.",
+                    date = Date(1685984880000L),
                 ),
                 history = persistentListOf(
                     AlertData.Single(
-                        "Bird has been saved.",
-                        date = Date(1685997420000L),
+                        "Signal problem under repair.",
+                        date = Date(1685984820000L),
                     ),
                     AlertData.Single(
-                        "Crew reported a bird.",
+                        "Crew reported signal issue.",
                         date = Date(1685984520000L),
                     ),
                     AlertData.Single(
-                        "Crew reported a bird.",
+                        "Crew reported signal issue.",
                         date = Date(1685984520000L - 60000L),
                     ),
                 ),
@@ -80,29 +84,32 @@ class AlertDatasTest {
     @Test
     fun groupRouteAlertsWithBlankItems() {
         val alertDatas = listOf(
-            "6/5/2023 04:37 PM" to "04:37 PM: NWK-WTC delayed. Bird has been saved. An update will be issued in approx. 15 mins.",
-            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC delayed. Crew reported a bird. An update will be issued in approx. 10 mins.",
+            "6/5/2023 01:07 PM" to "01:07 PM: NWK-WTC delayed. Signal problem under repair. An update will be issued in approx. 15 mins.",
+            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC delayed. Crew reported signal issue. An update will be issued in approx. 10 mins.",
             "6/5/2023 01:02 PM" to "01:02 PM: NWK-WTC delays continue. We apologize for the inconvenience.",
-            "6/5/2023 10:08 PM" to "10:08 PM: NWK-WTC almost done. Trains almost moving. An update will be issued in approx. 11 mins.",
+            "6/5/2023 01:08 PM" to
+                "01:08 PM: NWK-WTC delays continue. Trains almost moving after signal issue. An update will be issued in approx. 11 mins.",
         ).toAlertDatas().getGroupedAlerts()
-        assertThat(alertDatas).containsExactly(
+        val actual = alertDatas.single() as AlertData.GroupedRaw
+        assertThat(actual.originals.size).isEqualTo(actual.history.size + 1)
+        assertThat(actual.copy(originals = persistentListOf())).isEqualTo(
             AlertData.GroupedRaw(
-                title = AlertData.Grouped.Title.RouteTitle(persistentListOf(Route.NWK_WTC), "almost done"),
+                title = AlertData.Grouped.Title.RouteTitle(persistentListOf(Route.NWK_WTC), "delays continue"),
                 main = AlertData.Single(
-                    "Trains almost moving. Update in 11 mins.",
-                    date = Date(1686017280000L),
+                    "Trains almost moving after signal issue. Update in 11 mins.",
+                    date = Date(1685984880000L),
                 ),
                 history = persistentListOf(
                     AlertData.Single(
-                        "Bird has been saved.",
-                        date = Date(1685997420000L),
+                        "Signal problem under repair.",
+                        date = Date(1685984820000L),
                     ),
                     AlertData.Single(
                         "Delays continue.",
                         date = Date(1685984520000L),
                     ),
                     AlertData.Single(
-                        "Crew reported a bird.",
+                        "Crew reported signal issue.",
                         date = Date(1685984520000L - 60000L),
                     ),
                 ),
@@ -113,32 +120,37 @@ class AlertDatasTest {
     @Test
     fun groupMultiRoutesAlerts() {
         val alertDatas = listOf(
-            "6/5/2023 04:37 PM" to "04:37 PM: NWK-WTC, HOB-33 delayed. Bird has been saved. An update will be issued in approx. 15 mins.",
-            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC, HOB-33 delayed. Crew saw bird. An update will be issued in approx. 10 mins.",
-            "6/5/2023 01:02 PM" to "01:02 PM: NWK-WTC, HOB-33 delays continue. Crew saw bird. An update will be issued in approx. 12 mins.",
-            "6/5/2023 10:08 PM" to "10:08 PM: NWK-WTC, HOB-33 almost done. Trains movingish. An update will be issued in approx. 11 mins.",
+            "6/5/2023 01:07 PM" to
+                "01:07 PM: NWK-WTC, HOB-33 delayed. Signal problem under repair. An update will be issued in approx. 15 mins.",
+            "6/5/2023 01:01 PM" to "01:01 PM: NWK-WTC, HOB-33 delayed. Crew saw signal issue. An update will be issued in approx. 10 mins.",
+            "6/5/2023 01:02 PM" to
+                "01:02 PM: NWK-WTC, HOB-33 delays continue. Crew saw signal issue. An update will be issued in approx. 12 mins.",
+            "6/5/2023 01:08 PM" to
+                "01:08 PM: NWK-WTC, HOB-33 delays continue. Trains moving after signal issue. An update will be issued in approx. 11 mins.",
         ).toAlertDatas().getGroupedAlerts()
-        assertThat(alertDatas).containsExactly(
+        val actual = alertDatas.single() as AlertData.GroupedRaw
+        assertThat(actual.originals.size).isEqualTo(actual.history.size + 1)
+        assertThat(actual.copy(originals = persistentListOf())).isEqualTo(
             AlertData.GroupedRaw(
                 title = AlertData.Grouped.Title.RouteTitle(
                     persistentListOf(Route.HOB_33, Route.NWK_WTC),
-                    "almost done",
+                    "delays continue",
                 ),
                 main = AlertData.Single(
-                    "Trains movingish. Update in 11 mins.",
-                    date = Date(1686017280000L),
+                    "Trains moving after signal issue. Update in 11 mins.",
+                    date = Date(1685984880000L),
                 ),
                 history = persistentListOf(
                     AlertData.Single(
-                        "Bird has been saved.",
-                        date = Date(1685997420000L),
+                        "Signal problem under repair.",
+                        date = Date(1685984820000L),
                     ),
                     AlertData.Single(
-                        "Crew saw bird.",
+                        "Crew saw signal issue.",
                         date = Date(1685984520000L),
                     ),
                     AlertData.Single(
-                        "Crew saw bird.",
+                        "Crew saw signal issue.",
                         date = Date(1685984520000L - 60000L),
                     ),
                 ),
@@ -149,24 +161,26 @@ class AlertDatasTest {
     @Test
     fun groupFreeformAlerts() {
         val alertDatas = listOf(
-            "6/5/2023 04:37 PM" to "04:37 PM: Bird incident. Bird has been saved. An update will be issued in approx. 15 mins.",
-            "6/5/2023 01:02 PM" to "01:02 PM: Bird incident. Crew reported a bird. An update will be issued in approx. 10 mins.",
-            "6/5/2023 10:08 PM" to "10:08 PM: Bird incident. Trains moving again.",
+            "6/5/2023 01:07 PM" to "01:07 PM: Signal incident. Signal problem under repair. An update will be issued in approx. 15 mins.",
+            "6/5/2023 01:02 PM" to "01:02 PM: Signal incident. Crew reported signal issue. An update will be issued in approx. 10 mins.",
+            "6/5/2023 01:08 PM" to "01:08 PM: Signal incident. Trains moving again.",
         ).toAlertDatas().getGroupedAlerts()
-        assertThat(alertDatas).containsExactly(
+        val actual = alertDatas.single() as AlertData.GroupedRaw
+        assertThat(actual.originals.size).isEqualTo(actual.history.size + 1)
+        assertThat(actual.copy(originals = persistentListOf())).isEqualTo(
             AlertData.GroupedRaw(
-                title = AlertData.Grouped.Title.FreeformTitle("Bird incident"),
+                title = AlertData.Grouped.Title.FreeformTitle("Signal incident"),
                 main = AlertData.Single(
                     "Trains moving again.",
-                    date = Date(1686017280000L),
+                    date = Date(1685984880000L),
                 ),
                 history = persistentListOf(
                     AlertData.Single(
-                        "Bird has been saved.",
-                        date = Date(1685997420000L),
+                        "Signal problem under repair.",
+                        date = Date(1685984820000L),
                     ),
                     AlertData.Single(
-                        "Crew reported a bird.",
+                        "Crew reported signal issue.",
                         date = Date(1685984520000L),
                     ),
                 ),

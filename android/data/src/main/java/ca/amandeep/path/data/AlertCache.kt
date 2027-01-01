@@ -57,7 +57,7 @@ class AlertCache(private val context: Context) {
             cacheAdapter.fromJson(source)
         }
 
-        if (cached == null || cached.isExpired()) {
+        if (cached == null || cached.text != text || cached.isExpired()) {
             cacheFile.delete()
             return@runCatchingIo null
         }

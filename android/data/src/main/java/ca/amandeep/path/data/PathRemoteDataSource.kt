@@ -1,7 +1,6 @@
 package ca.amandeep.path.data
 
 import androidx.compose.runtime.Immutable
-import ca.amandeep.path.data.AlertData.Grouped.Title.Companion.extractRoutesTitle
 import ca.amandeep.path.data.AlertData.Grouped.Title.Companion.toTitle
 import ca.amandeep.path.data.AlertDatas.Companion.getGroupedAlerts
 import ca.amandeep.path.data.AlertDatas.Companion.toAlertDatas
@@ -96,29 +95,33 @@ data class AlertDatas(val alerts: ImmutableList<AlertData> = persistentListOf(),
                         .addPeriod()
                         .trim(),
                     date = date,
+                    source = it.second.trim(),
                 )
             }.sortedBy { it.date }
             .reversed()
-            .distinctBy { it.text }
-            .toImmutableList()
+            .fold(mutableListOf<AlertData.Single>()) { seen, alert ->
+                // Keep repeated status reports with distinct publication times, but collapse rapid reposts.
+                val duplicate = seen.firstOrNull { it.text == alert.text }
+                val time = alert.date?.time
+                val previous = duplicate?.date?.time
+                if (duplicate == null || (
+                        time != null && previous != null && previous - time > 5 * 60_000L &&
+                            alert.toTitle() is AlertData.Grouped.Title.RouteTitle
+                    )
+                ) {
+                    seen.add(alert)
+                }
+                seen
+            }.toImmutableList()
 
         fun Iterable<AlertData.Single>.getGroupedAlerts(): ImmutableList<AlertData> = this
-            .groupBy {
-                if ("Service Advisory" in it.text.orEmpty()) {
-                    it.text
+            .incidentGroups()
+            .map { group ->
+                val title = group.first().toTitle()
+                if (group.size == 1 && title !is AlertData.Grouped.Title.RouteTitle) {
+                    group.single().copy(source = null)
                 } else {
-                    it.text
-                        ?.extractRoutesTitle()
-                        ?.routes
-                        ?.joinToString()
-                        ?: it.text?.split(".")?.first()
-                }
-            }.map { group ->
-                val title = group.value.first().toTitle()
-                if (group.value.size == 1 && title !is AlertData.Grouped.Title.RouteTitle) {
-                    group.value.single()
-                } else {
-                    val alertsWithBlanks = group.value.mapIndexed { index, alert ->
+                    val alertsWithBlanks = group.mapIndexed { index, alert ->
                         val newText = alert.text
                             ?.dropBefore(".")
                             ?.let {
@@ -129,12 +132,12 @@ data class AlertDatas(val alerts: ImmutableList<AlertData> = persistentListOf(),
                             }?.trim()
                             ?.takeIf { it.any { char -> char.isLetter() } }
                             .orEmpty()
-                        alert.copy(text = newText)
+                        alert.copy(text = newText, source = null)
                     }
                     val alerts = alertsWithBlanks.mapIndexed { index, alert ->
                         if (alert.text.isNullOrBlank() && index != 0) {
                             alert.copy(
-                                text = group.value[index]
+                                text = group[index]
                                     .toTitle()
                                     ?.text
                                     ?.capitalize()
@@ -146,66 +149,15 @@ data class AlertDatas(val alerts: ImmutableList<AlertData> = persistentListOf(),
                     }
                     AlertData.GroupedRaw(
                         title = title,
+                        originals = group.map { AlertData.Single(it.source ?: it.text, it.date) }.toImmutableList(),
                         main = alerts.first(),
                         history = alerts.drop(1).sortedByDescending { it.date }.toImmutableList(),
                     )
-                }
-            }.let { allAlerts ->
-                val containingRoutesAlerts = allAlerts.findContainedRouteAlerts()
-                val allToBeAbsorbed = containingRoutesAlerts.map { it.first }
-                val allAbsorbing = containingRoutesAlerts.map { it.second }
-                allAlerts.mapNotNull {
-                    if (it !is AlertData.GroupedRaw || it.title !is AlertData.Grouped.Title.RouteTitle) return@mapNotNull it
-                    when (it) {
-                        in allAbsorbing -> {
-                            val absorbed = containingRoutesAlerts.find { it2 -> it2.second == it }!!
-                            it.copy(
-                                history = it.history
-                                    .plus(absorbed.first.main)
-                                    .plus(absorbed.first.history)
-                                    .sortedByDescending { it.date }
-                                    .toImmutableList(),
-                            )
-                        }
-
-                        in allToBeAbsorbed -> {
-                            null
-                        }
-
-                        else -> {
-                            it
-                        }
-                    }
                 }
             }.toImmutableList()
 
         private fun AlertData.Single.toTitle(): AlertData.Grouped.Title? =
             text?.getBefore(".")?.toTitle()
-
-        private fun Iterable<AlertData>.findContainedRouteAlerts(): List<Pair<AlertData.Grouped, AlertData.Grouped>> {
-            val routeAlerts = this
-                .filterIsInstance<AlertData.Grouped>()
-                .filter { it.title is AlertData.Grouped.Title.RouteTitle }
-
-            val containedAlerts = mutableListOf<Pair<AlertData.Grouped, AlertData.Grouped>>()
-
-            for (alert1 in routeAlerts) {
-                for (alert2 in routeAlerts) {
-                    val alert1Title = alert1.title
-                    val alert2Title = alert2.title
-                    if (alert1 != alert2 &&
-                        alert1Title is AlertData.Grouped.Title.RouteTitle &&
-                        alert2Title is AlertData.Grouped.Title.RouteTitle
-                    ) {
-                        if (alert2Title.routes.containsAll(alert1Title.routes)) {
-                            containedAlerts.add(Pair(alert1, alert2))
-                        }
-                    }
-                }
-            }
-
-            return containedAlerts
-        }
 
         private fun String.removeUnnecessaryText(): String = this
             .trim()
@@ -248,7 +200,7 @@ sealed interface AlertData {
     val isElevator: Boolean
 
     @Immutable
-    data class Single(val text: String?, val date: Date?) : AlertData {
+    data class Single(val text: String?, val date: Date?, val source: String? = null) : AlertData {
         override val isElevator: Boolean = text?.isElevator() == true
     }
 
@@ -326,6 +278,7 @@ sealed interface AlertData {
         override val title: Title?,
         override val main: Single,
         override val history: ImmutableList<Single> = persistentListOf(),
+        val originals: ImmutableList<Single> = persistentListOf(),
     ) : Grouped() {
         override val isElevator: Boolean = main.isElevator ||
             (title is Title.FreeformTitle && title.text?.isElevator() == true) ||

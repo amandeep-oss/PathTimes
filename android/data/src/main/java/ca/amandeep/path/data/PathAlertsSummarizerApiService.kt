@@ -10,7 +10,9 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 import java.util.Date
 import java.util.concurrent.TimeUnit
@@ -20,6 +22,11 @@ interface PathAlertsSummarizerApiService {
     suspend fun summarize(
         @Query("text") input: String,
         @Query("cache_key_prefix") cacheKey: String,
+    ): SummarizeApiResponse
+
+    @POST("summarize?cache_key_prefix=b")
+    suspend fun summarizeGroup(
+        @Body group: GroupSummaryRequest,
     ): SummarizeApiResponse
 
     companion object {
