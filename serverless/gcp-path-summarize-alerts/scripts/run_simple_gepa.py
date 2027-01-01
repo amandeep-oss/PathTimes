@@ -132,7 +132,8 @@ def _extract_rows(
         key = _example_key(example, config.input_fields)
         set_name = dataset_lookup.get(key) if dataset_lookup else None
         inputs_display = [
-            (field, cast(str, getattr(example, field, ""))) for field in config.input_fields
+            (field, cast(str, getattr(example, field, "")))
+            for field in config.input_fields
         ]
         expected = cast(str, getattr(example, config.output_field, ""))
         pred_val = cast(str, getattr(prediction, config.output_field, ""))
@@ -209,13 +210,13 @@ def _generate_results_html(
                 {f'<span class="pill dataset-pill {source_row.set_name}">{source_row.set_name.title()}</span>' if source_row.set_name else ""}
             </td>
             <td>{html.escape(source_row.expected)}</td>
-            <td class="{ 'score-green-cell' if op_score == 1.0 else 'score-orange-cell' if op_score >= 0.5 else 'score-red-cell'}">
-                {html.escape(op_row.pred if op_row else '')}
+            <td class="{"score-green-cell" if op_score == 1.0 else "score-orange-cell" if op_score >= 0.5 else "score-red-cell"}">
+                {html.escape(op_row.pred if op_row else "")}
                 {'<div class="feedback">' + html.escape(op_feedback) + "</div>" if op_feedback else ""}
                 <div class="score-display">{op_score:.0%}</div>
             </td>
-            <td class="{ 'score-green-cell' if unop_score == 1.0 else 'score-orange-cell' if unop_score >= 0.5 else 'score-red-cell'}">
-                {html.escape(unop_row.pred if unop_row else '')}
+            <td class="{"score-green-cell" if unop_score == 1.0 else "score-orange-cell" if unop_score >= 0.5 else "score-red-cell"}">
+                {html.escape(unop_row.pred if unop_row else "")}
                 {'<div class="feedback">' + html.escape(unop_feedback) + "</div>" if unop_feedback else ""}
                 <div class="score-display">{unop_score:.0%}</div>
             </td>
@@ -273,8 +274,8 @@ def _generate_results_html(
     </div>
 
     <div class="model-info">
-        <p>Unoptimized Score: <span class="score {'score-green-text' if unop_score_percent == 100 else 'score-orange-text' if unop_score_percent >= 50 else 'score-red-text'}">{int(unop_score_percent)}%</span></p>
-        <p>Optimized Score: <span class="score {'score-green-text' if op_score_percent == 100 else 'score-orange-text' if op_score_percent >= 50 else 'score-red-text'}">{int(op_score_percent)}%</span></p>
+        <p>Unoptimized Score: <span class="score {"score-green-text" if unop_score_percent == 100 else "score-orange-text" if unop_score_percent >= 50 else "score-red-text"}">{int(unop_score_percent)}%</span></p>
+        <p>Optimized Score: <span class="score {"score-green-text" if op_score_percent == 100 else "score-orange-text" if op_score_percent >= 50 else "score-red-text"}">{int(op_score_percent)}%</span></p>
     </div>
 
     <h2>Detailed Results Comparison</h2>
@@ -442,10 +443,7 @@ def main() -> None:
         _example_key(ex, target_config.input_fields): "train" for ex in trainset
     }
     dataset_lookup.update(
-        {
-            _example_key(ex, target_config.input_fields): "val"
-            for ex in valset
-        }
+        {_example_key(ex, target_config.input_fields): "val" for ex in valset}
     )
 
     optimized_program = target_config.optimize_fn(

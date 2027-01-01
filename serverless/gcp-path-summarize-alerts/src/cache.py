@@ -6,6 +6,8 @@ from typing import NamedTuple, cast
 from google.cloud import firestore  # pyright: ignore[reportMissingTypeStubs]
 from pydantic import ValidationError
 
+from .version import CACHE_VERSION
+from .llm.stadium import EASTERN, mentions_stadium
 from .models import AlertSummaryContainer
 
 CHEAP_COLLECTION_NAME = "summaries_cheap"
@@ -17,8 +19,20 @@ class CacheHit(NamedTuple):
     ttl_seconds: int
 
 
-def hash_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+def versioned_key(text: str, now: datetime) -> str:
+    # Relative stadium notices like "tonight" must not reuse yesterday's event.
+    day = now.astimezone(EASTERN).date().isoformat() if mentions_stadium(text) else ""
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    return f"{CACHE_VERSION}:{day + ':' if day else ''}{digest}"
+
+
+def client_ttl(text: str, now: datetime, seconds: int) -> int:
+    if not mentions_stadium(text):
+        return seconds
+    midnight = (now.astimezone(EASTERN) + timedelta(days=1)).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    return min(seconds, int(midnight.timestamp() - now.timestamp()))
 
 
 class FirestoreCache:

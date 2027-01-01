@@ -11,7 +11,7 @@ from .cache import (
     CHEAP_COLLECTION_NAME,
     EXPENSIVE_COLLECTION_NAME,
     FirestoreCache,
-    hash_text,
+    versioned_key,
 )
 from .llm import LlmSummarizer, LlmType
 from .observability import request_logger
@@ -59,9 +59,17 @@ def summarize_pro_worker(request: Request) -> tuple[str, int, dict[str, str]]:
             logger.info("pro_worker_request_invalid %s", {"reason": "missing_text"})
             return _json_response({"error": "missing text"}, 400)
 
-        cache_key = cast(str, payload.get("cache_key")) if payload else hash_text(text)
+        now = datetime.now(timezone.utc)
+        expected = versioned_key(text, now)
+        cache_key = payload.get("cache_key") if payload else None
         if not cache_key:
-            cache_key = hash_text(text)
+            cache_key = expected
+        if not isinstance(cache_key, str) or not (
+            cache_key == expected or cache_key.endswith(":" + expected)
+        ):
+            return _json_response({"status": "obsolete"}, 200)
+        if CACHE.get_expensive(cache_key, now):
+            return _json_response({"status": "cached"}, 200)
 
         logger.info("pro_worker_start %s", {"cache_key": cache_key})
         logger.info(

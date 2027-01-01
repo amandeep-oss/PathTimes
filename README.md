@@ -18,7 +18,9 @@ Some features of the app:
 ## Development
 [![Build with Gradle](https://github.com/amandeepg/PathTimes/actions/workflows/gradle.yml/badge.svg)](https://github.com/amandeepg/PathTimes/actions/workflows/gradle.yml)
 
-Built with:
+The Android app fetches arrivals and alerts directly from PATH. For optional AI summaries, it sends alert text to the [Google Cloud backend](serverless/gcp-path-summarize-alerts/README.md).
+
+Android app built with:
 * 100% Kotlin
 * UI in 100% [Jetpack Compose](https://developer.android.com/jetpack/compose)
 * [Kotlin Flow](https://kotlinlang.org/docs/flow.html)

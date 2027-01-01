@@ -56,6 +56,8 @@ class AlertSummaryContainer(BaseModel):
     affected_lines: AffectedLines | None
     summary_cost: Decimal | None = None
     affected_area_cost: Decimal | None = None
+    stadium_cost: Decimal | None = None
+    stadium_source: str | None = None
 
 
 class SummarizeRequest(BaseModel):

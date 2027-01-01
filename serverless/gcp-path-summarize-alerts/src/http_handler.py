@@ -12,7 +12,8 @@ from .cache import (
     CHEAP_COLLECTION_NAME,
     EXPENSIVE_COLLECTION_NAME,
     FirestoreCache,
-    hash_text,
+    versioned_key,
+    client_ttl,
 )
 from .llm import LlmSummarizer, LlmType
 from .settings import (
@@ -54,8 +55,8 @@ def _now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def _build_cache_key(text: str, prefixes: tuple[str | None, ...]) -> str:
-    base_key = hash_text(text)
+def _build_cache_key(text: str, prefixes: tuple[str | None, ...], now: datetime) -> str:
+    base_key = versioned_key(text, now)
     valid_prefixes = [p for p in prefixes if p]
     if not valid_prefixes:
         return base_key
@@ -82,7 +83,7 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
         cache_key_prefix = parsed.cache_key_prefix
 
         now = _now()
-        cache_key = _build_cache_key(text, (CACHE_KEY_PREFIX, cache_key_prefix))
+        cache_key = _build_cache_key(text, (CACHE_KEY_PREFIX, cache_key_prefix), now)
 
         logger.info(
             "cache_lookup_expensive %s",
@@ -96,7 +97,7 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
 
         if expensive_hit:
             data = expensive_hit.data
-            remaining = expensive_hit.ttl_seconds
+            remaining = client_ttl(text, now, expensive_hit.ttl_seconds)
             result = FirestoreCache.load_result(data)
             logger.info(
                 "cache_hit_expensive %s",
@@ -145,7 +146,7 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
         cheap_hit = CACHE.get_cheap(cache_key, now)
         if cheap_hit:
             data = cheap_hit.data
-            remaining = cheap_hit.ttl_seconds
+            remaining = client_ttl(text, now, cheap_hit.ttl_seconds)
             result = FirestoreCache.load_result(data)
             logger.info(
                 "cache_hit_cheap %s",
@@ -200,6 +201,7 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
                 "llm_type": LlmType.FAST.value,
             },
         )
+        remaining = client_ttl(text, now, CACHE.cheap_ttl_seconds)
         response_body = SummarizeResponse(
             input=text,
             summary=result.text,
@@ -207,10 +209,10 @@ def summarize_http(request: Request) -> tuple[str, int, dict[str, str]]:
             cached=False,
             llm_type=LlmType.FAST.value,
             environment=ENVIRONMENT,
-            ttl_seconds=CACHE.cheap_ttl_seconds,
+            ttl_seconds=remaining,
             upgrading_to_expensive=True,
         ).model_dump(mode="json")
-        return _json_response(response_body, 200, max_age=CACHE.cheap_ttl_seconds)
+        return _json_response(response_body, 200, max_age=remaining)
     except Exception as exc:  # pylint: disable=broad-except
         logging.getLogger("http").exception("Unhandled error")
         return _json_response({"error": str(exc)}, 500)

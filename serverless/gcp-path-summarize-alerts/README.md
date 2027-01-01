@@ -89,3 +89,27 @@ GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token) terraform apply \
 - Buckets are environment-scoped and auto-destroyed with state (`force_destroy=true`).
 - Function names are suffixed with `environment` (e.g., `summarize-staging`, `summarize-pro-worker-staging`).
 - If you prefer ADC instead of an access token, run `gcloud auth application-default login` once locally.
+
+## Stadium alerts and cache versions
+
+The fast response uses the standard summarizer. For Sports Illustrated Stadium
+or Red Bull Arena notices, the background worker also searches schedules using
+the existing OpenAI key. It allows up to two built-in tool calls. If the model
+identifies an event with a matching search source, the worker adds its name,
+type, Eastern start time and Harrison station. Missing credentials, ambiguous
+matches and search failures leave the standard summary intact.
+
+The cache viewer shows estimated USD per stored result for summary generation,
+affected areas and any stadium search, with a link to the event source when
+available. A dash means no estimate was recorded. These are estimates based on
+configured token and search rates, not a billing ledger. See
+[OpenAI pricing](https://developers.openai.com/api/docs/pricing/) when updating rates.
+
+At startup the backend fingerprints the model code, prompts, settings and
+response schema. Both Firestore tiers use the fingerprint after any manual
+prefixes. A new version triggers fresh generation without deleting old records.
+The worker skips obsolete tasks. Stadium keys also include the Eastern date,
+and HTTP freshness ends by midnight Eastern. Existing device caches refresh
+independently.
+
+Run the offline tests with `uv run --locked python -m unittest discover -s tests`.

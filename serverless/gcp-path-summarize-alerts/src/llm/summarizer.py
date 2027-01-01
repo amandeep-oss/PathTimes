@@ -8,6 +8,7 @@ from .responses import (
     ElevatorAffectedAreasResponse,
     SummaryResponse,
 )
+from .stadium import enrich_stadium, mentions_stadium
 from .types import LlmType
 from src.models import AlertSummaryContainer
 
@@ -48,6 +49,8 @@ class LlmSummarizer:
             summary_cost=summary_cost,
             affected_area_cost=affected_area_cost,
         )
+        if self._speed is LlmType.SLOW and mentions_stadium(text):
+            enrich_stadium(container, text)
         if logger:
             duration = perf_counter() - start
             logger.info(

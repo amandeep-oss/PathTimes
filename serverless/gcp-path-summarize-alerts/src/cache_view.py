@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+from decimal import Decimal
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from typing import Literal, Protocol, TypedDict, cast
@@ -37,6 +38,7 @@ class CacheEntry(TypedDict):
     created_at: datetime | None
     stations: list[str]
     lines: list[str]
+    result: AlertSummaryContainer | None
 
 
 DB: firestore.Client = firestore.Client(project=PROJECT_ID)
@@ -131,6 +133,7 @@ def _load_entries(*, prefix: str | None, limit: int) -> list[CacheEntry]:
                     "created_at": created_at,
                     "stations": stations,
                     "lines": lines,
+                    "result": result,
                 }
             )
             doc_count += 1
@@ -203,6 +206,27 @@ def _delete_entries(keys: list[str]) -> int:
     return deleted
 
 
+def _cost_cell(result: AlertSummaryContainer | None) -> str:
+    if result is None:
+        return "—"
+    parts = [("Summary", result.summary_cost), ("Areas", result.affected_area_cost)]
+    if result.stadium_cost is not None:
+        parts.append(("Stadium", result.stadium_cost))
+    known = [cost for _, cost in parts if cost is not None]
+    if not known:
+        return "—"
+    total = sum(known, Decimal(0))
+    label = "Total" if len(known) == len(parts) else "Subtotal"
+    lines = [f"<strong>{label} ${total:.6f}</strong>"]
+    for name, cost in parts:
+        lines.append(f"{name} ${cost:.6f}" if cost is not None else f"{name} —")
+    if result.stadium_source and result.stadium_source.startswith("https://"):
+        lines.append(
+            f'<a href="{html.escape(result.stadium_source)}" rel="noreferrer">Event source</a>'
+        )
+    return "<br>".join(lines)
+
+
 def _render_page(
     entries: list[CacheEntry], prefix: str | None, limit: int, message: str | None
 ) -> str:
@@ -213,7 +237,7 @@ def _render_page(
     rows: list[str] = []
     if not entries:
         rows.append(
-            '<tr><td colspan="5" class="empty">No cached alerts found for this project.</td></tr>'
+            '<tr><td colspan="6" class="empty">No cached alerts found for this project.</td></tr>'
         )
     else:
         # group by cache_key preserving order
@@ -224,7 +248,7 @@ def _render_page(
         for cache_key, group_entries in grouped.items():
             rows.append(
                 f"""<tr class="group-header">
-                      <td colspan="5">
+                      <td colspan="6">
                         <label class="select-row">
                           <input type="checkbox" name="cache_key" value="{html.escape(cache_key)}">
                           <span></span>
@@ -266,6 +290,7 @@ def _render_page(
                         <td>{html.escape(entry["summary"])}</td>
                         <td>{html.escape(entry["text"])}</td>
                         <td class="chips">{chips}</td>
+                        <td class="cost">{_cost_cell(entry["result"])}</td>
                         <td>{_fmt_dt(entry["created_at"])}</td>
                     </tr>
                     """
@@ -309,6 +334,7 @@ def _render_page(
       font-size: 14px;
     }}
     .card {{
+      overflow-x: auto;
       background: linear-gradient(135deg, #0f172a 0%, #0b1222 100%);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -375,6 +401,7 @@ def _render_page(
     .tag.soft {{
       opacity: 0.9;
     }}
+    .cost {{ white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 13px; }}
     .empty {{
       text-align: center;
       color: var(--muted);
@@ -453,6 +480,7 @@ def _render_page(
             <th>Summary</th>
             <th>Input</th>
             <th>Lines &amp; Stations</th>
+            <th>Estimated cost (USD)</th>
             <th>Created</th>
           </tr>
         </thead>

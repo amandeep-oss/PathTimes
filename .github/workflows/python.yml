@@ -1,4 +1,4 @@
-name: Build with Python
+name: Check GCP alert backend
 
 on:
   push:
@@ -14,6 +14,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: serverless/gcp-path-summarize-alerts
+
     steps:
     - uses: actions/checkout@v4
 
@@ -21,19 +25,16 @@ jobs:
       uses: astral-sh/setup-uv@v6
       with:
         enable-cache: true
-        activate-environment: true
-        working-directory: serverless/path-summarize-alerts
+        cache-dependency-glob: serverless/gcp-path-summarize-alerts/uv.lock
 
-    - name: "Set up Python"
-      uses: actions/setup-python@v5
-      with:
-        python-version-file: "serverless/path-summarize-alerts/.python-version"
+    - name: Install dependencies
+      run: uv sync --locked --dev
 
-    - name: Install the project
-      run: uv sync --all-extras --dev --directory serverless/path-summarize-alerts
+    - name: Lint Python
+      run: uv run --locked ruff check
 
-    - name: "Compile python code with ruff"
-      run: uvx --directory serverless/path-summarize-alerts ruff check
+    - name: Check Python formatting
+      run: uv run --locked ruff format --check
 
-    - name: "Check python formatting with ruff"
-      run: uvx --directory serverless/path-summarize-alerts ruff format --check
+    - name: Test GCP alert backend offline
+      run: uv run --locked python -m unittest discover -s tests
